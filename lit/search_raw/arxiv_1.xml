@@ -1,0 +1,359 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<feed xmlns:opensearch="http://a9.com/-/spec/opensearch/1.1/" xmlns:arxiv="http://arxiv.org/schemas/atom" xmlns="http://www.w3.org/2005/Atom">
+  <id>https://arxiv.org/api/mvNe6/2xy3/AilcSNkV5M6pfi0Q</id>
+  <title>arXiv Query: search_query=abs:nodule AND abs:malignancy AND abs:transfer&amp;id_list=&amp;start=0&amp;max_results=100</title>
+  <updated>2026-12-04T02:11:04Z</updated>
+  <link href="https://arxiv.org/api/query?search_query=abs:nodule+AND+(abs:malignancy+AND+abs:transfer)&amp;start=0&amp;max_results=100&amp;id_list=" type="application/atom+xml"/>
+  <opensearch:itemsPerPage>100</opensearch:itemsPerPage>
+  <opensearch:totalResults>13</opensearch:totalResults>
+  <opensearch:startIndex>0</opensearch:startIndex>
+  <entry>
+    <id>http://arxiv.org/abs/1912.08679v1</id>
+    <title>Integration of Convolutional Neural Networks for Pulmonary Nodule Malignancy Assessment in a Lung Cancer Classification Pipeline</title>
+    <updated>2019-12-18T15:56:29Z</updated>
+    <link href="https://arxiv.org/abs/1912.08679v1" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/1912.08679v1" rel="related" type="application/pdf" title="pdf"/>
+    <summary>The early identification of malignant pulmonary nodules is critical for better lung cancer prognosis and less invasive chemo or radio therapies. Nodule malignancy assessment done by radiologists is extremely useful for planning a preventive intervention but is, unfortunately, a complex, time-consuming and error-prone task. This explains the lack of large datasets containing radiologists malignancy characterization of nodules. In this article, we propose to assess nodule malignancy through 3D convolutional neural networks and to integrate it in an automated end-to-end existing pipeline of lung cancer detection. For training and testing purposes we used independent subsets of the LIDC dataset. Adding the probabilities of nodules malignity in a baseline lung cancer pipeline improved its F1-weighted score by 14.7%, whereas integrating the malignancy model itself using transfer learning outperformed the baseline prediction by 11.8% of F1-weighted score. Despite the limited size of the lung cancer datasets, integrating predictive models of nodule malignancy improves prediction of lung cancer.</summary>
+    <category term="eess.IV" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="cs.CV" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="cs.LG" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="q-bio.QM" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2019-12-18T15:56:29Z</published>
+    <arxiv:comment>26 pages, 5 figures</arxiv:comment>
+    <arxiv:primary_category term="eess.IV"/>
+    <arxiv:journal_ref>Computer Methods and Programs in Biomedicine, volume=185,number=105172, pages=1-9, year=2019, publisher=Elsevier</arxiv:journal_ref>
+    <author>
+      <name>Ilaria Bonavita</name>
+    </author>
+    <author>
+      <name>Xavier Rafael-Palou</name>
+    </author>
+    <author>
+      <name>Mario Ceresa</name>
+    </author>
+    <author>
+      <name>Gemma Piella</name>
+    </author>
+    <author>
+      <name>Vicent Ribas</name>
+    </author>
+    <author>
+      <name>Miguel A. González Ballester</name>
+    </author>
+    <arxiv:doi>10.1016/j.cmpb.2019.105172</arxiv:doi>
+    <link rel="related" href="https://doi.org/10.1016/j.cmpb.2019.105172" title="doi"/>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/2009.11587v1</id>
+    <title>Transfer Learning by Cascaded Network to identify and classify lung nodules for cancer detection</title>
+    <updated>2020-09-24T10:35:46Z</updated>
+    <link href="https://arxiv.org/abs/2009.11587v1" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2009.11587v1" rel="related" type="application/pdf" title="pdf"/>
+    <summary>Lung cancer is one of the most deadly diseases in the world. Detecting such tumors at an early stage can be a tedious task. Existing deep learning architecture for lung nodule identification used complex architecture with large number of parameters. This study developed a cascaded architecture which can accurately segment and classify the benign or malignant lung nodules on computed tomography (CT) images. The main contribution of this study is to introduce a segmentation network where the first stage trained on a public data set can help to recognize the images which included a nodule from any data set by means of transfer learning. And the segmentation of a nodule improves the second stage to classify the nodules into benign and malignant. The proposed architecture outperformed the conventional methods with an area under curve value of 95.67\%. The experimental results showed that the classification accuracy of 97.96\% of our proposed architecture outperformed other simple and complex architectures in classifying lung nodules for lung cancer detection.</summary>
+    <category term="eess.IV" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="cs.LG" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2020-09-24T10:35:46Z</published>
+    <arxiv:primary_category term="eess.IV"/>
+    <author>
+      <name>Shah B. Shrey</name>
+    </author>
+    <author>
+      <name>Lukman Hakim</name>
+    </author>
+    <author>
+      <name>Muthusubash Kavitha</name>
+    </author>
+    <author>
+      <name>Hae Won Kim</name>
+    </author>
+    <author>
+      <name>Takio Kurita</name>
+    </author>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/2611.05400v1</id>
+    <title>Deep-Learning Algorithm for Indeterminate Thyroid Nodules: Comparison and Combination with Molecular Testing</title>
+    <updated>2026-10-16T19:40:17Z</updated>
+    <link href="https://arxiv.org/abs/2611.05400v1" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2611.05400v1" rel="related" type="application/pdf" title="pdf"/>
+    <summary>Thyroid nodules with indeterminate cytology (Bethesda III) carry an intermediate risk of malignancy, and molecular testing is widely used to decide between surgery and surveillance, but it is costly and not universally available. We investigated whether a convolutional neural network (CNN) applied to routine ultrasound images can stratify Bethesda III nodules, and how it compares and combines with molecular testing. We retrospectively identified 466 nodule records from 418 patients who underwent molecular testing (Afirma or ThyroSeq). A CNN pre-trained on determinate nodules was adapted to indeterminate nodules with soft labels and transfer learning. After removal of duplicate records, 119 nodules with surgical pathology were used for development and 47 were held out for testing. On the test set, the deep learning (DL) model achieved an AUC of 0.73 (95% CI 0.51-0.94), compared with 0.55 (0.38-0.71) for molecular testing (P = 0.15). At a cut-off inherited from the original algorithm, the DL model was more specific than molecular testing (0.95 vs 0.32; P &lt; 0.001), with a higher positive predictive value (0.67 vs 0.21), a lower sensitivity (0.44 vs 0.78; P = 0.25) and a similar negative predictive value (0.88 vs 0.86). All six DL-positive test nodules were molecular-positive, and the DL output split the molecular-positive nodules into a high-risk (4/6 malignant) and a lower-risk group (3/27 malignant; P = 0.01). Surgical verification was strongly driven by the molecular result (99% of positive vs 19% of negative results), and molecular-test accuracy depended on the platform. A logistic regression of the DL output, nodule size and the molecular result dropped the DL term and did not improve on the DL output alone. Ultrasound DL complemented molecular testing for Bethesda III nodules, in particular by identifying molecular-positive nodules at lower risk of malignancy.</summary>
+    <category term="q-bio.QM" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="cs.CV" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="eess.IV" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2026-10-16T19:40:17Z</published>
+    <arxiv:comment>16 pages, 7 figures, 8 tables (3 supplementary)</arxiv:comment>
+    <arxiv:primary_category term="q-bio.QM"/>
+    <author>
+      <name>Jichen Yang</name>
+    </author>
+    <author>
+      <name>Jeffrey Ashton</name>
+    </author>
+    <author>
+      <name>Jikai Zhang</name>
+    </author>
+    <author>
+      <name>Maciej A. Mazurowski</name>
+    </author>
+    <author>
+      <name>Benjamin Wildman-Tobriner</name>
+    </author>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/2608.07857v1</id>
+    <title>Distilling CT Foundation Models into Editable Concept Bottlenecks for Lung Nodule Malignancy Prediction</title>
+    <updated>2026-08-08T01:54:03Z</updated>
+    <link href="https://arxiv.org/abs/2608.07857v1" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2608.07857v1" rel="related" type="application/pdf" title="pdf"/>
+    <summary>Foundation models provide transferable CT representations, but predictions based directly on these embeddings are difficult to interpret. We developed concept bottleneck models that map two frozen CT foundation-model representations to eight radiologist-defined pulmonary-nodule attributes and predict malignancy from the estimated concepts and nodule size. The models included CT-FM, a whole-CT self-supervised encoder using a 96^3-voxel nodule-centered patch, and FMCIB, a nodule-focused contrastive encoder using a 50-mm crop. Eight ridge-regression concept heads were trained on 2,610 LIDC-IDRI nodules. Malignancy models were trained on LUNA25 and evaluated on a held-out internal test set and the external DLCS cohort. Concept fidelity was assessed using five-fold cross-validated R^2, and malignancy discrimination was assessed using AUROC with 95% confidence intervals estimated by patient-grouped bootstrap resampling. Concept fidelity was modest but higher for FMCIB than CT-FM for subtlety (R2, 0.24 vs. 0.11), spiculation (0.17 vs. 0.08), texture (0.17 vs. 0.07), and lobulation (0.15 vs. 0.05). Internally, the CT-FM and FMCIB concept+size models achieved AUROCs of 0.86 (95% CI, 0.80-0.92) and 0.86 (0.79-0.92), respectively. Externally, AUROCs were 0.72 (0.68-0.75) and 0.73 (0.70-0.76), compared with 0.73 for nodule size alone and 0.60 and 0.67 for the corresponding embedding only probes. Additive predictions could be decomposed into feature-level contributions and modified through controlled concept interventions. Concept bottlenecks provided transparent malignancy predictions with discrimination similar to nodule size alone, while differences in concept fidelity suggest that concept recovery depends on the underlying foundation-model representation.</summary>
+    <category term="cs.CV" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="cs.AI" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2026-08-08T01:54:03Z</published>
+    <arxiv:comment>Submitted to SPIE Medical Imaging 2027 conference</arxiv:comment>
+    <arxiv:primary_category term="cs.CV"/>
+    <author>
+      <name>Fakrul Islam Tushar</name>
+    </author>
+    <author>
+      <name>Stephen Adamo</name>
+    </author>
+    <author>
+      <name>Geoffrey D. Rubin</name>
+    </author>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/2104.11436v1</id>
+    <title>Learning from Ambiguous Labels for Lung Nodule Malignancy Prediction</title>
+    <updated>2021-04-23T07:01:10Z</updated>
+    <link href="https://arxiv.org/abs/2104.11436v1" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2104.11436v1" rel="related" type="application/pdf" title="pdf"/>
+    <summary>Lung nodule malignancy prediction is an essential step in the early diagnosis of lung cancer. Besides the difficulties commonly discussed, the challenges of this task also come from the ambiguous labels provided by annotators, since deep learning models may learn, even amplify, the bias embedded in them. In this paper, we propose a multi-view "divide-and-rule" (MV-DAR) model to learn from both reliable and ambiguous annotations for lung nodule malignancy prediction. According to the consistency and reliability of their annotations, we divide nodules into three sets: a consistent and reliable set (CR-Set), an inconsistent set (IC-Set), and a low reliable set (LR-Set). The nodule in IC-Set is annotated by multiple radiologists inconsistently, and the nodule in LR-Set is annotated by only one radiologist. The proposed MV-DAR contains three DAR submodels to characterize a lung nodule from three orthographic views. Each DAR consists of a prediction network (Prd-Net), a counterfactual network (CF-Net), and a low reliable network (LR-Net), learning on CR-Set, IC-Set, and LR-Set, respectively. The image representation ability learned by CF-Net and LR-Net is then transferred to Prd-Net by negative-attention module (NA-Module) and consistent-attention module (CA-Module), aiming to boost the prediction ability of Prd-Net. The MV-DAR model has been evaluated on the LIDC-IDRI dataset and LUNGx dataset. Our results indicate not only the effectiveness of the proposed MV-DAR model in learning from ambiguous labels but also its superiority over present noisy label-learning models in lung nodule malignancy prediction.</summary>
+    <category term="eess.IV" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="cs.CV" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2021-04-23T07:01:10Z</published>
+    <arxiv:comment>Submitted to IEEE-TMI</arxiv:comment>
+    <arxiv:primary_category term="eess.IV"/>
+    <author>
+      <name>Zehui Liao</name>
+    </author>
+    <author>
+      <name>Yutong Xie</name>
+    </author>
+    <author>
+      <name>Shishuai Hu</name>
+    </author>
+    <author>
+      <name>Yong Xia</name>
+    </author>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/1904.10126v1</id>
+    <title>Lung Nodule Classification using Deep Local-Global Networks</title>
+    <updated>2019-04-23T02:49:37Z</updated>
+    <link href="https://arxiv.org/abs/1904.10126v1" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/1904.10126v1" rel="related" type="application/pdf" title="pdf"/>
+    <summary>Purpose: Lung nodules have very diverse shapes and sizes, which makes classifying them as benign/malignant a challenging problem. In this paper, we propose a novel method to predict the malignancy of nodules that have the capability to analyze the shape and size of a nodule using a global feature extractor, as well as the density and structure of the nodule using a local feature extractor. Methods: We propose to use Residual Blocks with a 3x3 kernel size for local feature extraction, and Non-Local Blocks to extract the global features. The Non-Local Block has the ability to extract global features without using a huge number of parameters. The key idea behind the Non-Local Block is to apply matrix multiplications between features on the same feature maps. Results: We trained and validated the proposed method on the LIDC-IDRI dataset which contains 1,018 computed tomography (CT) scans. We followed a rigorous procedure for experimental setup namely, 10-fold cross-validation and ignored the nodules that had been annotated by less than 3 radiologists. The proposed method achieved state-of-the-art results with AUC=95.62%, while significantly outperforming other baseline methods. Conclusions: Our proposed Deep Local-Global network has the capability to accurately extract both local and global features. Our new method outperforms state-of-the-art architecture including Densenet and Resnet with transfer learning.</summary>
+    <category term="cs.CV" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="cs.AI" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="stat.ML" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2019-04-23T02:49:37Z</published>
+    <arxiv:comment>Code and dataset available here https://github.com/mundher/local-global</arxiv:comment>
+    <arxiv:primary_category term="cs.CV"/>
+    <author>
+      <name>Mundher Al-Shabi</name>
+    </author>
+    <author>
+      <name>Boon Leong Lan</name>
+    </author>
+    <author>
+      <name>Wai Yee Chan</name>
+    </author>
+    <author>
+      <name>Kwan-Hoong Ng</name>
+    </author>
+    <author>
+      <name>Maxine Tan</name>
+    </author>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/1704.08797v1</id>
+    <title>Risk Stratification of Lung Nodules Using 3D CNN-Based Multi-task Learning</title>
+    <updated>2017-04-28T03:32:54Z</updated>
+    <link href="https://arxiv.org/abs/1704.08797v1" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/1704.08797v1" rel="related" type="application/pdf" title="pdf"/>
+    <summary>Risk stratification of lung nodules is a task of primary importance in lung cancer diagnosis. Any improvement in robust and accurate nodule characterization can assist in identifying cancer stage, prognosis, and improving treatment planning. In this study, we propose a 3D Convolutional Neural Network (CNN) based nodule characterization strategy. With a completely 3D approach, we utilize the volumetric information from a CT scan which would be otherwise lost in the conventional 2D CNN based approaches. In order to address the need for a large amount for training data for CNN, we resort to transfer learning to obtain highly discriminative features. Moreover, we also acquire the task dependent feature representation for six high-level nodule attributes and fuse this complementary information via a Multi-task learning (MTL) framework. Finally, we propose to incorporate potential disagreement among radiologists while scoring different nodule attributes in a graph regularized sparse multi-task learning. We evaluated our proposed approach on one of the largest publicly available lung nodule datasets comprising 1018 scans and obtained state-of-the-art results in regressing the malignancy scores.</summary>
+    <category term="cs.CV" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="cs.LG" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2017-04-28T03:32:54Z</published>
+    <arxiv:comment>Accepted for publication at Information Processing in Medical Imaging (IPMI) 2017</arxiv:comment>
+    <arxiv:primary_category term="cs.CV"/>
+    <arxiv:journal_ref>Information Processing in Medical Imaging. IPMI 2017. Lecture Notes in Computer Science, vol 10265. Springer, Cham</arxiv:journal_ref>
+    <author>
+      <name>Sarfaraz Hussein</name>
+    </author>
+    <author>
+      <name>Kunlin Cao</name>
+    </author>
+    <author>
+      <name>Qi Song</name>
+    </author>
+    <author>
+      <name>Ulas Bagci</name>
+    </author>
+    <arxiv:doi>10.1007/978-3-319-59050-9_20</arxiv:doi>
+    <link rel="related" href="https://doi.org/10.1007/978-3-319-59050-9_20" title="doi"/>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/2410.20154v1</id>
+    <title>Detection-Guided Deep Learning-Based Model with Spatial Regularization for Lung Nodule Segmentation</title>
+    <updated>2024-10-26T11:58:12Z</updated>
+    <link href="https://arxiv.org/abs/2410.20154v1" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2410.20154v1" rel="related" type="application/pdf" title="pdf"/>
+    <summary>Lung cancer ranks as one of the leading causes of cancer diagnosis and is the foremost cause of cancer-related mortality worldwide. The early detection of lung nodules plays a pivotal role in improving outcomes for patients, as it enables timely and effective treatment interventions. The segmentation of lung nodules plays a critical role in aiding physicians in distinguishing between malignant and benign lesions. However, this task remains challenging due to the substantial variation in the shapes and sizes of lung nodules, and their frequent proximity to lung tissues, which complicates clear delineation. In this study, we introduce a novel model for segmenting lung nodules in computed tomography (CT) images, leveraging a deep learning framework that integrates segmentation and classification processes. This model is distinguished by its use of feature combination blocks, which facilitate the sharing of information between the segmentation and classification components. Additionally, we employ the classification outcomes as priors to refine the size estimation of the predicted nodules, integrating these with a spatial regularization technique to enhance precision. Furthermore, recognizing the challenges posed by limited training datasets, we have developed an optimal transfer learning strategy that freezes certain layers to further improve performance. The results show that our proposed model can capture the target nodules more accurately compared to other commonly used models. By applying transfer learning, the performance can be further improved, achieving a sensitivity score of 0.885 and a Dice score of 0.814.</summary>
+    <category term="cs.CV" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2024-10-26T11:58:12Z</published>
+    <arxiv:primary_category term="cs.CV"/>
+    <arxiv:journal_ref>2025, Quantitative Imaging in Medicine and Surgery, 15(5), p.4204</arxiv:journal_ref>
+    <author>
+      <name>Jiasen Zhang</name>
+    </author>
+    <author>
+      <name>Mingrui Yang</name>
+    </author>
+    <author>
+      <name>Weihong Guo</name>
+    </author>
+    <author>
+      <name>Brian A. Xavier</name>
+    </author>
+    <author>
+      <name>Michael Bolen</name>
+    </author>
+    <author>
+      <name>Xiaojuan Li</name>
+    </author>
+    <arxiv:doi>10.21037/qims-2024-2511</arxiv:doi>
+    <link rel="related" href="https://doi.org/10.21037/qims-2024-2511" title="doi"/>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/1803.07192v1</id>
+    <title>Diagnostic Classification Of Lung Nodules Using 3D Neural Networks</title>
+    <updated>2018-03-19T23:02:37Z</updated>
+    <link href="https://arxiv.org/abs/1803.07192v1" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/1803.07192v1" rel="related" type="application/pdf" title="pdf"/>
+    <summary>Lung cancer is the leading cause of cancer-related death worldwide. Early diagnosis of pulmonary nodules in Computed Tomography (CT) chest scans provides an opportunity for designing effective treatment and making financial and care plans. In this paper, we consider the problem of diagnostic classification between benign and malignant lung nodules in CT images, which aims to learn a direct mapping from 3D images to class labels. To achieve this goal, four two-pathway Convolutional Neural Networks (CNN) are proposed, including a basic 3D CNN, a novel multi-output network, a 3D DenseNet, and an augmented 3D DenseNet with multi-outputs. These four networks are evaluated on the public LIDC-IDRI dataset and outperform most existing methods. In particular, the 3D multi-output DenseNet (MoDenseNet) achieves the state-of-the-art classification accuracy on the task of end-to-end lung nodule diagnosis. In addition, the networks pretrained on the LIDC-IDRI dataset can be further extended to handle smaller datasets using transfer learning. This is demonstrated on our dataset with encouraging prediction accuracy in lung nodule classification.</summary>
+    <category term="cs.CV" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="cs.LG" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="stat.ML" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2018-03-19T23:02:37Z</published>
+    <arxiv:comment>Accepted for publication in IEEE International Symposium on Biomedical Imaging (ISBI) 2018 Copyright c 2018 IEEE</arxiv:comment>
+    <arxiv:primary_category term="cs.CV"/>
+    <author>
+      <name>Raunak Dey</name>
+    </author>
+    <author>
+      <name>Zhongjie Lu</name>
+    </author>
+    <author>
+      <name>Yi Hong</name>
+    </author>
+    <arxiv:doi>10.1109/ISBI.2018.8363687</arxiv:doi>
+    <link rel="related" href="https://doi.org/10.1109/ISBI.2018.8363687" title="doi"/>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/2603.08906v1</id>
+    <title>Multi-Kernel Gated Decoder Adapters for Robust Multi-Task Thyroid Ultrasound under Cross-Center Shift</title>
+    <updated>2026-03-09T20:18:35Z</updated>
+    <link href="https://arxiv.org/abs/2603.08906v1" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2603.08906v1" rel="related" type="application/pdf" title="pdf"/>
+    <summary>Thyroid ultrasound (US) automation couples two competing requirements: global, geometry-driven reasoning for nodule delineation and local, texture-driven reasoning for malignancy risk assessment. Under cross-center domain shift, these cues degrade asymmetrically, yet most multi-task pipelines rely on a single shared backbone, often inducing negative transfer. In this paper, we characterize this interference across CNN (ResNet34) and medical ViT (MedSAM) backbones, and observe a consistent trend: ViTs transfer geometric priors that benefit segmentation, whereas CNNs more reliably preserve texture cues for malignancy discrimination under strong shift and artifacts. Motivated by this failure mode, we propose a lightweight family of decoder-side adapters, the Multi-Kernel Gated Adapter (MKGA) and a residual variant (ResMKGA), which refine multi-scale skip features using complementary receptive fields and apply semantic, context-conditioned gating to suppress artifact-prone content before fusion. Across two US benchmarks, the proposed adapters improve cross-center robustness: they strengthen out-of-domain segmentation and, in the CNN setting, yield clear gains in clinical TI-RADS diagnostic accuracy compared to standard multi-task baselines. Code and models will be released.</summary>
+    <category term="cs.CV" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="physics.med-ph" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2026-03-09T20:18:35Z</published>
+    <arxiv:primary_category term="cs.CV"/>
+    <author>
+      <name>Maziar Sabouri</name>
+    </author>
+    <author>
+      <name>Nourhan Bayasi</name>
+    </author>
+    <author>
+      <name>Arman Rahmim</name>
+    </author>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/2005.14117v2</id>
+    <title>Multimodal Feature Fusion and Knowledge-Driven Learning via Experts Consult for Thyroid Nodule Classification</title>
+    <updated>2021-10-25T08:01:46Z</updated>
+    <link href="https://arxiv.org/abs/2005.14117v2" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2005.14117v2" rel="related" type="application/pdf" title="pdf"/>
+    <summary>Computer-aided diagnosis (CAD) is becoming a prominent approach to assist clinicians spanning across multiple fields. These automated systems take advantage of various computer vision (CV) procedures, as well as artificial intelligence (AI) techniques, to formulate a diagnosis of a given image, e.g., computed tomography and ultrasound. Advances in both areas (CV and AI) are enabling ever increasing performances of CAD systems, which can ultimately avoid performing invasive procedures such as fine-needle aspiration. In this study, a novel end-to-end knowledge-driven classification framework is presented. The system focuses on multimodal data generated by thyroid ultrasonography, and acts as a CAD system by providing a thyroid nodule classification into the benign and malignant categories. Specifically, the proposed system leverages cues provided by an ensemble of experts to guide the learning phase of a densely connected convolutional network (DenseNet). The ensemble is composed by various networks pretrained on ImageNet, including AlexNet, ResNet, VGG, and others. The previously computed multimodal feature parameters are used to create ultrasonography domain experts via transfer learning, decreasing, moreover, the number of samples required for training. To validate the proposed method, extensive experiments were performed, providing detailed performances for both the experts ensemble and the knowledge-driven DenseNet. As demonstrated by the results, the proposed system achieves relevant performances in terms of qualitative metrics for the thyroid nodule classification task, thus resulting in a great asset when formulating a diagnosis.</summary>
+    <category term="eess.IV" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="cs.LG" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="stat.ML" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2020-05-28T16:12:04Z</published>
+    <arxiv:primary_category term="eess.IV"/>
+    <author>
+      <name>Danilo Avola</name>
+    </author>
+    <author>
+      <name>Luigi Cinque</name>
+    </author>
+    <author>
+      <name>Alessio Fagioli</name>
+    </author>
+    <author>
+      <name>Sebastiano Filetti</name>
+    </author>
+    <author>
+      <name>Giorgio Grani</name>
+    </author>
+    <author>
+      <name>Emanuele Rodolà</name>
+    </author>
+    <arxiv:doi>10.1109/TCSVT.2021.3074414</arxiv:doi>
+    <link rel="related" href="https://doi.org/10.1109/TCSVT.2021.3074414" title="doi"/>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/2508.17567v2</id>
+    <title>Towards Optimal Convolutional Transfer Learning Architectures for Breast Lesion Classification and ACL Tear Detection</title>
+    <updated>2025-08-26T02:41:34Z</updated>
+    <link href="https://arxiv.org/abs/2508.17567v2" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2508.17567v2" rel="related" type="application/pdf" title="pdf"/>
+    <summary>Modern computer vision models have proven to be highly useful for medical imaging classification and segmentation tasks, but the scarcity of medical imaging data often limits the efficacy of models trained from scratch. Transfer learning has emerged as a pivotal solution to this, enabling the fine-tuning of high-performance models on small data. Mei et al. (2022) found that pre-training CNNs on a large dataset of radiologist-labeled images (RadImageNet) enhanced model performance on downstream tasks compared to ImageNet pretraining. The present work extends Mei et al. (2022) by conducting a comprehensive investigation to determine optimal CNN architectures for breast lesion malignancy detection and ACL tear detection, as well as performing statistical analysis to compare the effect of RadImageNet and ImageNet pre-training on downstream model performance. Our findings suggest that 1-dimensional convolutional classifiers with skip connections, ResNet50 pre-trained backbones, and partial backbone unfreezing yields optimal downstream medical classification performance. Our best models achieve AUCs of 0.9969 for ACL tear detection and 0.9641 for breast nodule malignancy detection, competitive with the results reported by Mei et al. (2022) and surpassing other previous works. We do not find evidence confirming RadImageNet pre-training to provide superior downstream performance for ACL tear and breast lesion classification tasks.</summary>
+    <category term="cs.CV" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="cs.LG" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2025-08-25T00:33:43Z</published>
+    <arxiv:primary_category term="cs.CV"/>
+    <author>
+      <name>Daniel Frees</name>
+    </author>
+    <author>
+      <name>Moritz Bolling</name>
+    </author>
+    <author>
+      <name>Aditri Bhagirath</name>
+    </author>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/2508.18613v1</id>
+    <title>ModAn-MulSupCon: Modality-and Anatomy-Aware Multi-Label Supervised Contrastive Pretraining for Medical Imaging</title>
+    <updated>2025-08-26T02:27:00Z</updated>
+    <link href="https://arxiv.org/abs/2508.18613v1" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2508.18613v1" rel="related" type="application/pdf" title="pdf"/>
+    <summary>Background and objective: Expert annotations limit large-scale supervised pretraining in medical imaging, while ubiquitous metadata (modality, anatomical region) remain underused. We introduce ModAn-MulSupCon, a modality- and anatomy-aware multi-label supervised contrastive pretraining method that leverages such metadata to learn transferable representations.
+  Method: Each image's modality and anatomy are encoded as a multi-hot vector. A ResNet-18 encoder is pretrained on a mini subset of RadImageNet (miniRIN, 16,222 images) with a Jaccard-weighted multi-label supervised contrastive loss, and then evaluated by fine-tuning and linear probing on three binary classification tasks--ACL tear (knee MRI), lesion malignancy (breast ultrasound), and nodule malignancy (thyroid ultrasound).
+  Result: With fine-tuning, ModAn-MulSupCon achieved the best AUC on MRNet-ACL (0.964) and Thyroid (0.763), surpassing all baselines ($p&lt;0.05$), and ranked second on Breast (0.926) behind SimCLR (0.940; not significant). With the encoder frozen, SimCLR/ImageNet were superior, indicating that ModAn-MulSupCon representations benefit most from task adaptation rather than linear separability.
+  Conclusion: Encoding readily available modality/anatomy metadata as multi-label targets provides a practical, scalable pretraining signal that improves downstream accuracy when fine-tuning is feasible. ModAn-MulSupCon is a strong initialization for label-scarce clinical settings, whereas SimCLR/ImageNet remain preferable for frozen-encoder deployments.</summary>
+    <category term="eess.IV" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="cs.LG" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2025-08-26T02:27:00Z</published>
+    <arxiv:primary_category term="eess.IV"/>
+    <author>
+      <name>Eichi Takaya</name>
+    </author>
+    <author>
+      <name>Ryusei Inamori</name>
+    </author>
+  </entry>
+</feed>

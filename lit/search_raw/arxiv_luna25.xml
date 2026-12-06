@@ -1,0 +1,129 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<feed xmlns:opensearch="http://a9.com/-/spec/opensearch/1.1/" xmlns:arxiv="http://arxiv.org/schemas/atom" xmlns="http://www.w3.org/2005/Atom">
+  <id>https://arxiv.org/api/UCawpdCLdZGXh8MhoLrytnSQUVY</id>
+  <title>arXiv Query: search_query=all:LUNA25&amp;id_list=&amp;start=0&amp;max_results=50</title>
+  <updated>2026-12-04T02:11:04Z</updated>
+  <link href="https://arxiv.org/api/query?search_query=all:LUNA25&amp;start=0&amp;max_results=50&amp;id_list=" type="application/atom+xml"/>
+  <opensearch:itemsPerPage>50</opensearch:itemsPerPage>
+  <opensearch:totalResults>4</opensearch:totalResults>
+  <opensearch:startIndex>0</opensearch:startIndex>
+  <entry>
+    <id>http://arxiv.org/abs/2405.04605v5</id>
+    <title>Reproducible Benchmarking for Lung Nodule Detection and Malignancy Classification Across Multiple Low-Dose CT Datasets</title>
+    <updated>2026-02-09T18:39:15Z</updated>
+    <link href="https://arxiv.org/abs/2405.04605v5" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2405.04605v5" rel="related" type="application/pdf" title="pdf"/>
+    <summary>Evaluation of artificial intelligence (AI) models for low-dose CT lung cancer screening is limited by heterogeneous datasets, annotation standards, and evaluation protocols, making performance difficult to compare and translate across clinical settings. We establish a public, reproducible multi-dataset benchmark for lung nodule detection and nodule-level cancer classification and quantify cross-dataset generalizability.
+  Using the Duke Lung Cancer Screening (DLCS) dataset as a clinically curated development set, we evaluate performance across LUNA16/LIDC-IDRI, NLST-3D, and LUNA25. Detection models trained on DLCS and LUNA16 were evaluated externally on NLST-3D using free-response ROC analysis. For malignancy classification, we compared five strategies: randomly initialized ResNet50, Models Genesis, Med3D, a Foundation Model for Cancer Biomarkers, and a Strategic Warm-Start (ResNet50-SWS) approach pretrained using detection-derived candidate patches stratified by confidence. Performance was summarized using AUC with 95% confidence intervals and DeLong tests.
+  Detection performance varied substantially by training dataset, with DLCS-trained models outperforming LUNA16-trained models on external NLST-3D evaluation (sensitivity at 2 false positives per scan: 0.72 vs. 0.64; p &lt; 0.001). For malignancy classification, ResNet50-SWS achieved AUCs of 0.71 (DLCS), 0.90 (LUNA16), 0.81 (NLST-3D), and 0.80 (LUNA25), consistently matching or exceeding alternative pretraining strategies. These results demonstrate that dataset characteristics strongly influence lung cancer AI performance and highlight the need for transparent, multi-dataset benchmarking.</summary>
+    <category term="cs.CV" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="cs.AI" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="cs.LG" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="eess.IV" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2024-05-07T18:36:40Z</published>
+    <arxiv:comment>3 tables, 2 supplement tables, 5 figures</arxiv:comment>
+    <arxiv:primary_category term="cs.CV"/>
+    <author>
+      <name>Fakrul Islam Tushar</name>
+    </author>
+    <author>
+      <name>Avivah Wang</name>
+    </author>
+    <author>
+      <name>Lavsen Dahal</name>
+    </author>
+    <author>
+      <name>Ehsan Samei</name>
+    </author>
+    <author>
+      <name>Michael R. Harowicz</name>
+    </author>
+    <author>
+      <name>Jayashree Kalpathy-Cramer</name>
+    </author>
+    <author>
+      <name>Kyle J. Lafata</name>
+    </author>
+    <author>
+      <name>Tina D. Tailor</name>
+    </author>
+    <author>
+      <name>Cynthia Rudin</name>
+    </author>
+    <author>
+      <name>Joseph Y. Lo</name>
+    </author>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/2510.26923v1</id>
+    <title>Scale-Aware Curriculum Learning for Ddata-Efficient Lung Nodule Detection with YOLOv11</title>
+    <updated>2025-10-30T18:33:59Z</updated>
+    <link href="https://arxiv.org/abs/2510.26923v1" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2510.26923v1" rel="related" type="application/pdf" title="pdf"/>
+    <summary>Lung nodule detection in chest CT is crucial for early lung cancer diagnosis, yet existing deep learning approaches face challenges when deployed in clinical settings with limited annotated data. While curriculum learning has shown promise in improving model training, traditional static curriculum strategies fail in data-scarce scenarios. We propose Scale Adaptive Curriculum Learning (SACL), a novel training strategy that dynamically adjusts curriculum design based on available data scale. SACL introduces three key mechanisms:(1) adaptive epoch scheduling, (2) hard sample injection, and (3) scale-aware optimization. We evaluate SACL on the LUNA25 dataset using YOLOv11 as the base detector. Experimental results demonstrate that while SACL achieves comparable performance to static curriculum learning on the full dataset in mAP50, it shows significant advantages under data-limited conditions with 4.6%, 3.5%, and 2.0% improvements over baseline at 10%, 20%, and 50% of training data respectively. By enabling robust training across varying data scales without architectural modifications, SACL provides a practical solution for healthcare institutions to develop effective lung nodule detection systems despite limited annotation resources.</summary>
+    <category term="cs.CV" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="cs.AI" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2025-10-30T18:33:59Z</published>
+    <arxiv:comment>5 pages, 2 figures</arxiv:comment>
+    <arxiv:primary_category term="cs.CV"/>
+    <author>
+      <name>Yi Luo</name>
+    </author>
+    <author>
+      <name>Yike Guo</name>
+    </author>
+    <author>
+      <name>Hamed Hooshangnejad</name>
+    </author>
+    <author>
+      <name>Kai Ding</name>
+    </author>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/2512.18038v1</id>
+    <title>NodMAISI: Nodule-Oriented Medical AI for Synthetic Imaging</title>
+    <updated>2025-12-19T20:11:30Z</updated>
+    <link href="https://arxiv.org/abs/2512.18038v1" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2512.18038v1" rel="related" type="application/pdf" title="pdf"/>
+    <summary>Objective: Although medical imaging datasets are increasingly available, abnormal and annotation-intensive findings critical to lung cancer screening, particularly small pulmonary nodules, remain underrepresented and inconsistently curated. Methods: We introduce NodMAISI, an anatomically constrained, nodule-oriented CT synthesis and augmentation framework trained on a unified multi-source cohort (7,042 patients, 8,841 CTs, 14,444 nodules). The framework integrates: (i) a standardized curation and annotation pipeline linking each CT with organ masks and nodule-level annotations, (ii) a ControlNet-conditioned rectified-flow generator built on MAISI-v2's foundational blocks to enforce anatomy- and lesion-consistent synthesis, and (iii) lesion-aware augmentation that perturbs nodule masks (controlled shrinkage) while preserving surrounding anatomy to generate paired CT variants. Results: Across six public test datasets, NodMAISI improved distributional fidelity relative to MAISI-v2 (real-to-synthetic FID range 1.18 to 2.99 vs 1.69 to 5.21). In lesion detectability analysis using a MONAI nodule detector, NodMAISI substantially increased average sensitivity and more closely matched clinical scans (IMD-CT: 0.69 vs 0.39; DLCS24: 0.63 vs 0.20), with the largest gains for sub-centimeter nodules where MAISI-v2 frequently failed to reproduce the conditioned lesion. In downstream nodule-level malignancy classification trained on LUNA25 and externally evaluated on LUNA16, LNDbv4, and DLCS24, NodMAISI augmentation improved AUC by 0.07 to 0.11 at &lt;=20% clinical data and by 0.12 to 0.21 at 10%, consistently narrowing the performance gap under data scarcity.</summary>
+    <category term="cs.CV" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="cs.LG" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2025-12-19T20:11:30Z</published>
+    <arxiv:comment>3 tables, 7 figures, 12 Supplement tables, 9 Supplement figures</arxiv:comment>
+    <arxiv:primary_category term="cs.CV"/>
+    <author>
+      <name>Fakrul Islam Tushar</name>
+    </author>
+    <author>
+      <name>Ehsan Samei</name>
+    </author>
+    <author>
+      <name>Cynthia Rudin</name>
+    </author>
+    <author>
+      <name>Joseph Y. Lo</name>
+    </author>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/2608.07857v1</id>
+    <title>Distilling CT Foundation Models into Editable Concept Bottlenecks for Lung Nodule Malignancy Prediction</title>
+    <updated>2026-08-08T01:54:03Z</updated>
+    <link href="https://arxiv.org/abs/2608.07857v1" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2608.07857v1" rel="related" type="application/pdf" title="pdf"/>
+    <summary>Foundation models provide transferable CT representations, but predictions based directly on these embeddings are difficult to interpret. We developed concept bottleneck models that map two frozen CT foundation-model representations to eight radiologist-defined pulmonary-nodule attributes and predict malignancy from the estimated concepts and nodule size. The models included CT-FM, a whole-CT self-supervised encoder using a 96^3-voxel nodule-centered patch, and FMCIB, a nodule-focused contrastive encoder using a 50-mm crop. Eight ridge-regression concept heads were trained on 2,610 LIDC-IDRI nodules. Malignancy models were trained on LUNA25 and evaluated on a held-out internal test set and the external DLCS cohort. Concept fidelity was assessed using five-fold cross-validated R^2, and malignancy discrimination was assessed using AUROC with 95% confidence intervals estimated by patient-grouped bootstrap resampling. Concept fidelity was modest but higher for FMCIB than CT-FM for subtlety (R2, 0.24 vs. 0.11), spiculation (0.17 vs. 0.08), texture (0.17 vs. 0.07), and lobulation (0.15 vs. 0.05). Internally, the CT-FM and FMCIB concept+size models achieved AUROCs of 0.86 (95% CI, 0.80-0.92) and 0.86 (0.79-0.92), respectively. Externally, AUROCs were 0.72 (0.68-0.75) and 0.73 (0.70-0.76), compared with 0.73 for nodule size alone and 0.60 and 0.67 for the corresponding embedding only probes. Additive predictions could be decomposed into feature-level contributions and modified through controlled concept interventions. Concept bottlenecks provided transparent malignancy predictions with discrimination similar to nodule size alone, while differences in concept fidelity suggest that concept recovery depends on the underlying foundation-model representation.</summary>
+    <category term="cs.CV" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="cs.AI" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2026-08-08T01:54:03Z</published>
+    <arxiv:comment>Submitted to SPIE Medical Imaging 2027 conference</arxiv:comment>
+    <arxiv:primary_category term="cs.CV"/>
+    <author>
+      <name>Fakrul Islam Tushar</name>
+    </author>
+    <author>
+      <name>Stephen Adamo</name>
+    </author>
+    <author>
+      <name>Geoffrey D. Rubin</name>
+    </author>
+  </entry>
+</feed>

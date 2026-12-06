@@ -1,0 +1,275 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<feed xmlns:opensearch="http://a9.com/-/spec/opensearch/1.1/" xmlns:arxiv="http://arxiv.org/schemas/atom" xmlns="http://www.w3.org/2005/Atom">
+  <id>https://arxiv.org/api/tZb4lijtuuLLPwiqppI85SUp7iw</id>
+  <title>arXiv Query: search_query=abs:nodule AND abs:foundation AND abs:CT&amp;id_list=&amp;start=0&amp;max_results=100</title>
+  <updated>2026-12-04T02:11:05Z</updated>
+  <link href="https://arxiv.org/api/query?search_query=abs:nodule+AND+(abs:foundation+AND+abs:CT)&amp;start=0&amp;max_results=100&amp;id_list=" type="application/atom+xml"/>
+  <opensearch:itemsPerPage>100</opensearch:itemsPerPage>
+  <opensearch:totalResults>8</opensearch:totalResults>
+  <opensearch:startIndex>0</opensearch:startIndex>
+  <entry>
+    <id>http://arxiv.org/abs/2608.07857v1</id>
+    <title>Distilling CT Foundation Models into Editable Concept Bottlenecks for Lung Nodule Malignancy Prediction</title>
+    <updated>2026-08-08T01:54:03Z</updated>
+    <link href="https://arxiv.org/abs/2608.07857v1" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2608.07857v1" rel="related" type="application/pdf" title="pdf"/>
+    <summary>Foundation models provide transferable CT representations, but predictions based directly on these embeddings are difficult to interpret. We developed concept bottleneck models that map two frozen CT foundation-model representations to eight radiologist-defined pulmonary-nodule attributes and predict malignancy from the estimated concepts and nodule size. The models included CT-FM, a whole-CT self-supervised encoder using a 96^3-voxel nodule-centered patch, and FMCIB, a nodule-focused contrastive encoder using a 50-mm crop. Eight ridge-regression concept heads were trained on 2,610 LIDC-IDRI nodules. Malignancy models were trained on LUNA25 and evaluated on a held-out internal test set and the external DLCS cohort. Concept fidelity was assessed using five-fold cross-validated R^2, and malignancy discrimination was assessed using AUROC with 95% confidence intervals estimated by patient-grouped bootstrap resampling. Concept fidelity was modest but higher for FMCIB than CT-FM for subtlety (R2, 0.24 vs. 0.11), spiculation (0.17 vs. 0.08), texture (0.17 vs. 0.07), and lobulation (0.15 vs. 0.05). Internally, the CT-FM and FMCIB concept+size models achieved AUROCs of 0.86 (95% CI, 0.80-0.92) and 0.86 (0.79-0.92), respectively. Externally, AUROCs were 0.72 (0.68-0.75) and 0.73 (0.70-0.76), compared with 0.73 for nodule size alone and 0.60 and 0.67 for the corresponding embedding only probes. Additive predictions could be decomposed into feature-level contributions and modified through controlled concept interventions. Concept bottlenecks provided transparent malignancy predictions with discrimination similar to nodule size alone, while differences in concept fidelity suggest that concept recovery depends on the underlying foundation-model representation.</summary>
+    <category term="cs.CV" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="cs.AI" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2026-08-08T01:54:03Z</published>
+    <arxiv:comment>Submitted to SPIE Medical Imaging 2027 conference</arxiv:comment>
+    <arxiv:primary_category term="cs.CV"/>
+    <author>
+      <name>Fakrul Islam Tushar</name>
+    </author>
+    <author>
+      <name>Stephen Adamo</name>
+    </author>
+    <author>
+      <name>Geoffrey D. Rubin</name>
+    </author>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/2512.18038v1</id>
+    <title>NodMAISI: Nodule-Oriented Medical AI for Synthetic Imaging</title>
+    <updated>2025-12-19T20:11:30Z</updated>
+    <link href="https://arxiv.org/abs/2512.18038v1" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2512.18038v1" rel="related" type="application/pdf" title="pdf"/>
+    <summary>Objective: Although medical imaging datasets are increasingly available, abnormal and annotation-intensive findings critical to lung cancer screening, particularly small pulmonary nodules, remain underrepresented and inconsistently curated. Methods: We introduce NodMAISI, an anatomically constrained, nodule-oriented CT synthesis and augmentation framework trained on a unified multi-source cohort (7,042 patients, 8,841 CTs, 14,444 nodules). The framework integrates: (i) a standardized curation and annotation pipeline linking each CT with organ masks and nodule-level annotations, (ii) a ControlNet-conditioned rectified-flow generator built on MAISI-v2's foundational blocks to enforce anatomy- and lesion-consistent synthesis, and (iii) lesion-aware augmentation that perturbs nodule masks (controlled shrinkage) while preserving surrounding anatomy to generate paired CT variants. Results: Across six public test datasets, NodMAISI improved distributional fidelity relative to MAISI-v2 (real-to-synthetic FID range 1.18 to 2.99 vs 1.69 to 5.21). In lesion detectability analysis using a MONAI nodule detector, NodMAISI substantially increased average sensitivity and more closely matched clinical scans (IMD-CT: 0.69 vs 0.39; DLCS24: 0.63 vs 0.20), with the largest gains for sub-centimeter nodules where MAISI-v2 frequently failed to reproduce the conditioned lesion. In downstream nodule-level malignancy classification trained on LUNA25 and externally evaluated on LUNA16, LNDbv4, and DLCS24, NodMAISI augmentation improved AUC by 0.07 to 0.11 at &lt;=20% clinical data and by 0.12 to 0.21 at 10%, consistently narrowing the performance gap under data scarcity.</summary>
+    <category term="cs.CV" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="cs.LG" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2025-12-19T20:11:30Z</published>
+    <arxiv:comment>3 tables, 7 figures, 12 Supplement tables, 9 Supplement figures</arxiv:comment>
+    <arxiv:primary_category term="cs.CV"/>
+    <author>
+      <name>Fakrul Islam Tushar</name>
+    </author>
+    <author>
+      <name>Ehsan Samei</name>
+    </author>
+    <author>
+      <name>Cynthia Rudin</name>
+    </author>
+    <author>
+      <name>Joseph Y. Lo</name>
+    </author>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/2511.21042v1</id>
+    <title>LungNoduleAgent: A Collaborative Multi-Agent System for Precision Diagnosis of Lung Nodules</title>
+    <updated>2025-11-26T04:19:27Z</updated>
+    <link href="https://arxiv.org/abs/2511.21042v1" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2511.21042v1" rel="related" type="application/pdf" title="pdf"/>
+    <summary>Diagnosing lung cancer typically involves physicians identifying lung nodules in Computed tomography (CT) scans and generating diagnostic reports based on their morphological features and medical expertise. Although advancements have been made in using multimodal large language models for analyzing lung CT scans, challenges remain in accurately describing nodule morphology and incorporating medical expertise. These limitations affect the reliability and effectiveness of these models in clinical settings. Collaborative multi-agent systems offer a promising strategy for achieving a balance between generality and precision in medical applications, yet their potential in pathology has not been thoroughly explored. To bridge these gaps, we introduce LungNoduleAgent, an innovative collaborative multi-agent system specifically designed for analyzing lung CT scans. LungNoduleAgent streamlines the diagnostic process into sequential components, improving precision in describing nodules and grading malignancy through three primary modules. The first module, the Nodule Spotter, coordinates clinical detection models to accurately identify nodules. The second module, the Radiologist, integrates localized image description techniques to produce comprehensive CT reports. Finally, the Doctor Agent System performs malignancy reasoning by using images and CT reports, supported by a pathology knowledge base and a multi-agent system framework. Extensive testing on two private datasets and the public LIDC-IDRI dataset indicates that LungNoduleAgent surpasses mainstream vision-language models, agent systems, and advanced expert models. These results highlight the importance of region-level semantic alignment and multi-agent collaboration in diagnosing nodules. LungNoduleAgent stands out as a promising foundational tool for supporting clinical analyses of lung nodules.</summary>
+    <category term="cs.CV" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2025-11-26T04:19:27Z</published>
+    <arxiv:comment>Accepted by AAAI 2026</arxiv:comment>
+    <arxiv:primary_category term="cs.CV"/>
+    <author>
+      <name>Cheng Yang</name>
+    </author>
+    <author>
+      <name>Hui Jin</name>
+    </author>
+    <author>
+      <name>Xinlei Yu</name>
+    </author>
+    <author>
+      <name>Zhipeng Wang</name>
+    </author>
+    <author>
+      <name>Yaoqun Liu</name>
+    </author>
+    <author>
+      <name>Fenglei Fan</name>
+    </author>
+    <author>
+      <name>Dajiang Lei</name>
+    </author>
+    <author>
+      <name>Gangyong Jia</name>
+    </author>
+    <author>
+      <name>Changmiao Wang</name>
+    </author>
+    <author>
+      <name>Ruiquan Ge</name>
+    </author>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/math/0603281v1</id>
+    <title>Presto! Digitization, Part I: From NKS Number Theory to "XORbitant" Semantics, by way of Cayley-Dickson Process and Zero-Divisor-based "Representations"</title>
+    <updated>2006-03-13T00:24:52Z</updated>
+    <link href="https://arxiv.org/abs/math/0603281v1" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/math/0603281v1" rel="related" type="application/pdf" title="pdf"/>
+    <summary>  The objects of the great Nonlinear Revolutions - Catastrophes and Chaos in the 1960s-70s (henceforth, CT); and, small-world and scale-free Network Theory (NT), emerging quite recently - will be spliced together by a New Kind of Number Theory, focused on digitizations (i.e., binary strings). NT nodes then become feature-rich representations (nodules in a "rhizosphere") of CT contents. The "Box-Kite" formalism of zero-divisors (ZD's) - first showing in the 16-D Sedenions, then in all higher 2^N-ions derived from Imaginaries by Cayley-Dickson Process (CDP) - can model such "enriched" nodules. Its (bit-string XOR-ing vs. matrix-multiplying) operations unfold into "representations" of the objects linked in CT with "partitions of Nullity": Singularities. The route from here to fractals and Chaos, via CDP extensions to 2^N-ions for growing N, will involve us in graphics of higher-dimensional "carry-bit overflow," as manifest in the mandala-like patterns of "emanation tables" (the rough equivalent, for ZD's, of group theorists' Cayley Tables). I'll lead into this with a quote about "Hjelmslev's Net" (which I'll claim is the CDP manque') from a famous postmodern text, Deleuze and Guattari's "A Thousand Plateaus" (where "rhizosphere" imagery arose). With strong assists from the CT-based structuralism of Jean Petitot, Algirdas Greimas's "Semiotic Square" will show us how to explicitly link CT to semiotic foundations via ZD "representations," while the infinite-dimensional ZD meta-fractal or "Sky" where Box-Kites fly - first appearing in the 32-D Pathions and incorporating the higher 2^N-ions - will provide sufficient lebensraum for Levi-Strauss's "Canonical Formula" of mythwork to unfurl in. (These results serve to extend my NKS 2004 paper, available at the Wolfram Science website.)</summary>
+    <category term="math.RA" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2006-03-13T00:24:52Z</published>
+    <arxiv:comment>Expanded version of talk presented Oct. 29, 2005, at Midwest NKS Conference, "Systems Based on Numbers," U. of Indiana at Bloomington. (Dependency on graphics, and need for culling same herein, requires splitting the argument, like Caesar's Gaul, into 3 parts, this being the first.) 33 pages: 19, main body; 7, source-code appendix; 6, endnotes. 6 figures</arxiv:comment>
+    <arxiv:primary_category term="math.RA"/>
+    <author>
+      <name>Robert P. C. de Marrais</name>
+    </author>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/2411.16008v1</id>
+    <title>Peritumoral Expansion Radiomics for Improved Lung Cancer Classification</title>
+    <updated>2024-11-24T23:04:45Z</updated>
+    <link href="https://arxiv.org/abs/2411.16008v1" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2411.16008v1" rel="related" type="application/pdf" title="pdf"/>
+    <summary>Purpose: This study investigated how nodule segmentation and surrounding peritumoral regions influence radionics-based lung cancer classification. Methods: Using 3D CT scans with bounding box annotated nodules, we generated 3D segmentations using four techniques: Otsu, Fuzzy C-Means (FCM), Gaussian Mixture Model (GMM), and K-Nearest Neighbors (KNN). Radiomics features were extracted using the PyRadiomics library, and multiple machine-learning-based classifiers, including Random Forest, Logistic Regression, and KNN, were employed to classify nodules as cancerous or non-cancerous. The best-performing segmentation and model were further analyzed by expanding the initial nodule segmentation into the peritumoral region (2, 4, 6, 8, 10, and 12 mm) to understand the influence of the surrounding area on classification. Additionally, we compared our results to deep learning-based feature extractors Foundation Model for Cancer Biomarkers (FMCB) and other state-of-the-art baseline models. Results: Incorporating peritumoral regions significantly enhanced performance, with the best result obtained at 8 mm expansion (AUC = 0.78). Compared to image-based deep learning models, such as FMCB (AUC = 0.71) and ResNet50-SWS++ (AUC = 0.71), our radiomics-based approach demonstrated superior classification accuracy. Conclusion: The study highlights the importance of peritumoral expansion in improving lung cancer classification using radiomics. These findings can inform the development of more robust AI-driven diagnostic tools.</summary>
+    <category term="eess.IV" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="cs.CV" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2024-11-24T23:04:45Z</published>
+    <arxiv:comment>2 table, 5 figures</arxiv:comment>
+    <arxiv:primary_category term="eess.IV"/>
+    <author>
+      <name>Fakrul Islam Tushar</name>
+    </author>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/2405.04605v5</id>
+    <title>Reproducible Benchmarking for Lung Nodule Detection and Malignancy Classification Across Multiple Low-Dose CT Datasets</title>
+    <updated>2026-02-09T18:39:15Z</updated>
+    <link href="https://arxiv.org/abs/2405.04605v5" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2405.04605v5" rel="related" type="application/pdf" title="pdf"/>
+    <summary>Evaluation of artificial intelligence (AI) models for low-dose CT lung cancer screening is limited by heterogeneous datasets, annotation standards, and evaluation protocols, making performance difficult to compare and translate across clinical settings. We establish a public, reproducible multi-dataset benchmark for lung nodule detection and nodule-level cancer classification and quantify cross-dataset generalizability.
+  Using the Duke Lung Cancer Screening (DLCS) dataset as a clinically curated development set, we evaluate performance across LUNA16/LIDC-IDRI, NLST-3D, and LUNA25. Detection models trained on DLCS and LUNA16 were evaluated externally on NLST-3D using free-response ROC analysis. For malignancy classification, we compared five strategies: randomly initialized ResNet50, Models Genesis, Med3D, a Foundation Model for Cancer Biomarkers, and a Strategic Warm-Start (ResNet50-SWS) approach pretrained using detection-derived candidate patches stratified by confidence. Performance was summarized using AUC with 95% confidence intervals and DeLong tests.
+  Detection performance varied substantially by training dataset, with DLCS-trained models outperforming LUNA16-trained models on external NLST-3D evaluation (sensitivity at 2 false positives per scan: 0.72 vs. 0.64; p &lt; 0.001). For malignancy classification, ResNet50-SWS achieved AUCs of 0.71 (DLCS), 0.90 (LUNA16), 0.81 (NLST-3D), and 0.80 (LUNA25), consistently matching or exceeding alternative pretraining strategies. These results demonstrate that dataset characteristics strongly influence lung cancer AI performance and highlight the need for transparent, multi-dataset benchmarking.</summary>
+    <category term="cs.CV" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="cs.AI" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="cs.LG" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="eess.IV" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2024-05-07T18:36:40Z</published>
+    <arxiv:comment>3 tables, 2 supplement tables, 5 figures</arxiv:comment>
+    <arxiv:primary_category term="cs.CV"/>
+    <author>
+      <name>Fakrul Islam Tushar</name>
+    </author>
+    <author>
+      <name>Avivah Wang</name>
+    </author>
+    <author>
+      <name>Lavsen Dahal</name>
+    </author>
+    <author>
+      <name>Ehsan Samei</name>
+    </author>
+    <author>
+      <name>Michael R. Harowicz</name>
+    </author>
+    <author>
+      <name>Jayashree Kalpathy-Cramer</name>
+    </author>
+    <author>
+      <name>Kyle J. Lafata</name>
+    </author>
+    <author>
+      <name>Tina D. Tailor</name>
+    </author>
+    <author>
+      <name>Cynthia Rudin</name>
+    </author>
+    <author>
+      <name>Joseph Y. Lo</name>
+    </author>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/2408.11227v2</id>
+    <title>OCTCube-M: A 3D multimodal optical coherence tomography foundation model for retinal and systemic diseases with cross-cohort and cross-device validation</title>
+    <updated>2024-12-17T19:13:41Z</updated>
+    <link href="https://arxiv.org/abs/2408.11227v2" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2408.11227v2" rel="related" type="application/pdf" title="pdf"/>
+    <summary>We present OCTCube-M, a 3D OCT-based multi-modal foundation model for jointly analyzing OCT and en face images. OCTCube-M first developed OCTCube, a 3D foundation model pre-trained on 26,685 3D OCT volumes encompassing 1.62 million 2D OCT images. It then exploits a novel multi-modal contrastive learning framework COEP to integrate other retinal imaging modalities, such as fundus autofluorescence and infrared retinal imaging, into OCTCube, efficiently extending it into multi-modal foundation models. OCTCube achieves best performance on predicting 8 retinal diseases, demonstrating strong generalizability on cross-cohort, cross-device and cross-modality prediction. OCTCube can also predict cross-organ nodule malignancy (CT) and low cardiac ejection fraction as well as systemic diseases, such as diabetes and hypertension, revealing its wide applicability beyond retinal diseases. We further develop OCTCube-IR using COEP with 26,685 OCT and IR image pairs. OCTCube-IR can accurately retrieve between OCT and IR images, allowing joint analysis between 3D and 2D retinal imaging modalities. Finally, we trained a tri-modal foundation model OCTCube-EF from 4 million 2D OCT images and 400K en face retinal images. OCTCube-EF attains the best performance on predicting the growth rate of geographic atrophy (GA) across datasets collected from 6 multi-center global trials conducted in 23 countries. This improvement is statistically equivalent to running a clinical trial with more than double the size of the original study. Our analysis based on another retrospective case study reveals OCTCube-EF's ability to avoid false positive Phase-III results according to its accurate treatment effect estimation on the Phase-II results. In sum, OCTCube-M is a 3D multi-modal foundation model framework that integrates OCT and other retinal imaging modalities revealing substantial diagnostic and prognostic benefits.</summary>
+    <category term="eess.IV" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="cs.AI" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="cs.CV" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2024-08-20T22:55:19Z</published>
+    <arxiv:primary_category term="eess.IV"/>
+    <author>
+      <name>Zixuan Liu</name>
+    </author>
+    <author>
+      <name>Hanwen Xu</name>
+    </author>
+    <author>
+      <name>Addie Woicik</name>
+    </author>
+    <author>
+      <name>Linda G. Shapiro</name>
+    </author>
+    <author>
+      <name>Marian Blazes</name>
+    </author>
+    <author>
+      <name>Yue Wu</name>
+    </author>
+    <author>
+      <name>Verena Steffen</name>
+    </author>
+    <author>
+      <name>Catherine Cukras</name>
+    </author>
+    <author>
+      <name>Cecilia S. Lee</name>
+    </author>
+    <author>
+      <name>Miao Zhang</name>
+    </author>
+    <author>
+      <name>Aaron Y. Lee</name>
+    </author>
+    <author>
+      <name>Sheng Wang</name>
+    </author>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/2606.22486v1</id>
+    <title>Human and AI collaboration for pulmonary nodule segmentation</title>
+    <updated>2026-06-21T13:11:07Z</updated>
+    <link href="https://arxiv.org/abs/2606.22486v1" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2606.22486v1" rel="related" type="application/pdf" title="pdf"/>
+    <summary>Medical expert annotators are scarce, and blind reliance on artificial intelligence (AI) can be misleading, motivating approaches in which humans, particularly junior medical trainees or even non-medical personnel, collaborate with AI to achieve robust medical segmentation. Although the Segment Anything Model (SAM) shows promise for general-purpose image segmentation, its performance in human-AI collaboration for specialized medical tasks has not been thoroughly evaluated. Here we present Hi-Seg, a human-in-the-loop segmentation framework for pulmonary nodules built on SAM. Humans iteratively refine prompts through trial-and-error learning and semantic reasoning, progressively guiding SAM toward higher-quality masks. Using chest CT scans from 1,179 patients across 12 centers, we conducted the first large-scale external validation of collaborative human-SAM segmentation. Across all annotator groups, Hi-Seg achieved a mean Dice score of almost 85%, outperforming five state-of-the-art deep learning models by 10-22% and 13 SAM variants by 1-29%. Hi-Seg improved segmentation accuracy while reducing annotation time for medical annotators, and briefly trained non-medical annotators achieved performance comparable to that of the junior medical student. These findings suggest that human-in-the-loop segmentation can reduce clinician workload, enable scalable crowdsourced annotation, and transform clinical workflows by facilitating the safe and efficient integration of foundation models into routine clinical practice.</summary>
+    <category term="cs.CV" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="cs.AI" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="cs.HC" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2026-06-21T13:11:07Z</published>
+    <arxiv:primary_category term="cs.CV"/>
+    <author>
+      <name>Hongqiao Dong</name>
+    </author>
+    <author>
+      <name>Wenhao Chi</name>
+    </author>
+    <author>
+      <name>Ruobing Liang</name>
+    </author>
+    <author>
+      <name>Xiaokui Yang</name>
+    </author>
+    <author>
+      <name>Wenhua Liang</name>
+    </author>
+    <author>
+      <name>Peng Hou</name>
+    </author>
+    <author>
+      <name>Wenjun Pu</name>
+    </author>
+    <author>
+      <name>Yipeng Zhao</name>
+    </author>
+    <author>
+      <name>Ping Chen</name>
+    </author>
+    <author>
+      <name>Haiping Liu</name>
+    </author>
+    <author>
+      <name>Jianxing He</name>
+    </author>
+    <author>
+      <name>Bo Liu</name>
+    </author>
+  </entry>
+</feed>

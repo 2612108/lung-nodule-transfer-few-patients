@@ -1,0 +1,135 @@
+{
+ "J Med Imaging (Bellingham)": {
+  "pubmed_2025_2026_count": "234",
+  "n_with_dates": 137,
+  "median_days": 145,
+  "q1": 115.5,
+  "q3": 188.0
+ },
+ "J Med Biol Eng": {
+  "pubmed_2025_2026_count": "3",
+  "n_with_dates": 1,
+  "median_days": 39,
+  "q1": null,
+  "q3": null
+ },
+ "Biomed Eng Lett": {
+  "pubmed_2025_2026_count": "192",
+  "n_with_dates": 146,
+  "median_days": 103.5,
+  "q1": 77.0,
+  "q3": 142.0
+ },
+ "Phys Eng Sci Med": {
+  "pubmed_2025_2026_count": "345",
+  "n_with_dates": 139,
+  "median_days": 240,
+  "q1": 161.0,
+  "q3": 366.0
+ },
+ "Radiol Phys Technol": {
+  "pubmed_2025_2026_count": "328",
+  "n_with_dates": 148,
+  "median_days": 110.0,
+  "q1": 76.0,
+  "q3": 153.25
+ },
+ "Int J Imaging Syst Technol": {
+  "pubmed_2025_2026_count": "1",
+  "n_with_dates": 0,
+  "median_days": null,
+  "q1": null,
+  "q3": null
+ },
+ "J Xray Sci Technol": {
+  "pubmed_2025_2026_count": "142",
+  "n_with_dates": 0,
+  "median_days": null,
+  "q1": null,
+  "q3": null
+ },
+ "Int J Comput Assist Radiol Surg": {
+  "pubmed_2025_2026_count": "574",
+  "n_with_dates": 149,
+  "median_days": 139,
+  "q1": 95.5,
+  "q3": 193.0
+ },
+ "Med Eng Phys": {
+  "pubmed_2025_2026_count": "380",
+  "n_with_dates": 135,
+  "median_days": 112,
+  "q1": 89.0,
+  "q3": 153.0
+ },
+ "Jpn J Radiol": {
+  "pubmed_2025_2026_count": "467",
+  "n_with_dates": 144,
+  "median_days": 70.0,
+  "q1": 45.0,
+  "q3": 105.75
+ },
+ "Curr Med Imaging": {
+  "pubmed_2025_2026_count": "465",
+  "n_with_dates": 141,
+  "median_days": 105,
+  "q1": 83.5,
+  "q3": 124.0
+ },
+ "Clin Radiol": {
+  "pubmed_2025_2026_count": "604",
+  "n_with_dates": 147,
+  "median_days": 156,
+  "q1": 105.0,
+  "q3": 207.0
+ },
+ "Acad Radiol": {
+  "pubmed_2025_2026_count": "1677",
+  "n_with_dates": 147,
+  "median_days": 108,
+  "q1": 80.0,
+  "q3": 157.0
+ },
+ "Biomed Signal Process Control": {
+  "pubmed_2025_2026_count": "15",
+  "n_with_dates": 0,
+  "median_days": null,
+  "q1": null,
+  "q3": null
+ },
+ "Comput Methods Biomech Biomed Eng Imaging Vis": {
+  "pubmed_2025_2026_count": "2",
+  "n_with_dates": 0,
+  "median_days": null,
+  "q1": null,
+  "q3": null
+ },
+ "Br J Radiol": {
+  "pubmed_2025_2026_count": "634",
+  "n_with_dates": 147,
+  "median_days": 206,
+  "q1": 140.0,
+  "q3": 301.0
+ },
+ "Clin Imaging": {
+  "pubmed_2025_2026_count": "435",
+  "n_with_dates": 149,
+  "median_days": 85,
+  "q1": 62.0,
+  "q3": 124.0
+ },
+ "Acta Radiol": {
+  "pubmed_2025_2026_count": "261",
+  "n_with_dates": 0,
+  "median_days": null,
+  "q1": null,
+  "q3": null
+ },
+ "Quant Imaging Med Surg": {
+  "pubmed_2025_2026_count": "1949",
+  "n_with_dates": 150,
+  "median_days": 119.0,
+  "q1": 96.0,
+  "q3": 150.0
+ }
+}

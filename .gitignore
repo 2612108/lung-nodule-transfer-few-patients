@@ -1,0 +1,7 @@
+*.npy
+*.npz
+*.pt
+*.csv
+*.pdf
+data/
+logs/*.log
