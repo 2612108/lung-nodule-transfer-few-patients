@@ -67,3 +67,27 @@ in a smoke test. Changes (all decided before the new runs; results of v1 remain 
 6. Sensitivity for annotation-source confounding: held-out NLST restricted to the LIDC-annot-NLST501 nodules (benign and
    malignant marked by the same readers).
 7. DLCS and all comparisons other than (transfer vs scratch, transfer vs zero-shot) on held-out NLST are exploratory.
+
+## Amendment A3 (06/12/2026, after blind mock review r3, BEFORE any DLCS training run)
+Reason: review r3 showed that the size-only reference used an automatic diameter that correlates poorly (r = 0.47) with
+the annotated diameter. With the annotated diameter, size alone gives AUC 0.978 on held-out NLST (benign LIDC-protocol
+nodules ~5 mm vs project-annotated cancers ~32 mm) and 0.789 on DLCS (patient max diameter), equal to the best model.
+Held-out NLST therefore cannot test malignancy features beyond size. A real site would also fine-tune on its own data.
+Changes (decided before any DLCS training):
+1. New primary experiment: within-DLCS learning curve. 5-fold patient-level cross-fitting, folds stratified by patient
+   cancer status, 3 repeats (fold assignment RandomState(3000 + r)). For fold f of repeat r, the training pool is the
+   other four folds; nested patient subsets of size 100, 200, 400, 800, and the whole pool (~1290) in the order
+   RandomState(4000 + 10 r + f). Arms: scratch, last-block fine-tuning, full fine-tuning from the LIDC source models
+   (checkpoint (5 r + f) mod 3; A1 initialization; same optimizer, augmentation, class weighting, fixed epochs
+   E = round(60 * sqrt(2120 / n_patients)), last epoch). Training labels: DLCS nodule labels (Malignant_lbl).
+2. Primary endpoint: patient-level AUC (maximum nodule score) on the held-out fold, pooled over the five folds of a
+   repeat (cross-fitted AUC on all 1613 patients); reported as mean over the 3 repeats with patient-bootstrap 95% CI
+   (2000 replicates, paired across arms). Nodule-level AUC is secondary.
+3. Comparators on the same patients: (a) zero-shot LIDC model; (b) models trained on all LUNA25 patients with no DLCS
+   training (scratch and full fine-tuning, k = 0..9, existing runs); (c) annotated size: maximum of (w, h) of the DLCS
+   annotation, fit-free. Key questions: does local fine-tuning beat the zero-shot model, and does any model beat
+   annotated size? Added value beyond size: logistic regression of [log size, model logit] fitted on the training
+   pool only, evaluated on the held-out fold (cross-fitted), compared with size alone.
+4. Held-out NLST results and all LUNA25-subset analyses become secondary; the size reference there is reported with the
+   annotated diameter as well. No margin-based equivalence claims; differences whose CI contains 0 are "no evidence of
+   a difference".
