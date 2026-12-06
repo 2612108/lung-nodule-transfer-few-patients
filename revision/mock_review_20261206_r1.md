@@ -1,0 +1,12 @@
+# Bài 9 – blind mock review r1 (06/12/2026), paper-reviewer agent, target BMEL. Recommendation: MAJOR REVISION
+
+## Verification of each point
+- 3.1 Ensemble over 3 different subsets (seed = subset + init) → CORRECT. Primary "106-patient" AUC is a 3-subset ensemble (~318 patients). Fix: single-run estimand, ≥10 independent subsets/fraction, separate init seed, two-level bootstrap → Amendment A2 + new grid.
+- 3.2 A1 triggered by held-out NLST AUC 0.36 → CORRECT (smoke test scored NLST). Fix: disclose; show inversion detectable on LUNA25 training data; sensitivity arm without A1 (random head + training-data sign check).
+- 3.3 Equivalence claimed from CIs containing 0; prespecified criterion fragile → CORRECT. Rewrite claims on prespecified criterion; TOST only post hoc.
+- 3.4 Zero-shot is the relevant comparator; single-run FT at 106 (0.869±0.020) = zero-shot 0.869; DLCS no gain → CORRECT. Promote zero-shot to co-primary comparator; rewrite conclusion.
+- 3.5 Annotation-source confound in held-out NLST → VALID concern. Fix: per-source counts + LIDC-protocol-only subset (1938 nodules, 66 malignant, same readers for benign and malignant) as sensitivity.
+- 3.6 Weak baselines (Models Genesis/Med3D, FMCIB FT, regularized scratch, DLCS-as-target) → PARTLY. FMCIB FT/Genesis are out of scope (study is about one public rating-trained model); state as limitation. Regularized scratch would be test-free tuning only if chosen on training data; not added. DLCS as target conflicts with DLCS as external test; limitation.
+- 3.7 Overclaims (FMCIB on DLCS matches transfer; scratch 106 = size on DLCS; multiplicity) → CORRECT. Fix wording; label secondary comparisons exploratory.
+- 3.8 Size-only per fraction: AUC of a monotone function of size is identical for any fitted slope >0 → explain (not an error). Calibration/subgroups: add size strata if cheap; calibration out of scope (case mix). Release lesion IDs: NLST IDs fine (public, not DLCS) – add list to repo; weights small → release.
+- Minor: abstract ≤250 (recount strictly); move Acknowledgments before References; Fig 3a band; Fig 3b FMCIB SD=0 explanation; Table 2 add zero-shot/size rows; published versions of arXiv refs (Raghu NeurIPS 2019, Kumar ICLR 2022, Loshchilov ICLR 2019 – no DOI, keep arXiv DOI and note venue); [9] year; replace weak refs [12],[15]? keep (BMEL self-cites, relevant enough) – reconsider; split >30-word sentences.

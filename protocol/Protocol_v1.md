@@ -47,3 +47,23 @@ LIDC 3-class logits could converge to an inverted solution (held-out NLST AUC 0.
 zero-shot LIDC model gives 0.87). For all transfer arms the binary head is therefore initialized at the zero-shot
 decision (malignant logit minus the mean of the benign and indeterminate logits); scratch keeps a random head. The
 zero-shot LIDC model (no target training) is added as a reference arm. No other change.
+
+## Amendment A2 (06/12/2026, after the blind mock review r1, BEFORE any of the runs below)
+Reason: the v1 primary estimate averaged scores of three models trained on three *different* random subsets, so the
+"106-patient" AUC was a 3-subset ensemble that no single site could build; and A1 was triggered by a held-out NLST AUC
+in a smoke test. Changes (all decided before the new runs; results of v1 remain reported as a secondary analysis):
+1. Primary estimand = single-run AUC: one model trained on one patient subset. Subsets k = 0..9 per fraction
+   (k = 0..2 are the existing v1 runs; k = 3..9 new): subset order RandomState(1000 + k), torch seed k, transfer arms
+   start from LIDC checkpoint k mod 3. At 100% all subsets are identical, so k varies only the initialization.
+2. Summary per arm x fraction: mean single-run AUC over the 10 runs; 95% CI by a two-level bootstrap (resample runs,
+   then held-out NLST patients; 2000 replicates). Paired difference vs scratch uses the same k.
+3. Co-primary comparator: the zero-shot LIDC model (checkpoint k mod 3, no target training). A site without labels
+   can use it directly, so "transfer is worthwhile" requires fine-tuning to beat both scratch and zero-shot.
+4. Equivalence is claimed only with the v1 criterion (lower 95% bound > scratch-100% AUC - 0.02); CIs of differences
+   that contain 0 are not called equivalence.
+5. Sensitivity for A1 (no test data): transfer arms with a randomly initialized binary layer; after training the score
+   sign is flipped if the AUC on the run's own LUNA25 training patients is below 0.5 (arms headR/lastR/fullR, 5% and
+   10%, k = 0..9).
+6. Sensitivity for annotation-source confounding: held-out NLST restricted to the LIDC-annot-NLST501 nodules (benign and
+   malignant marked by the same readers).
+7. DLCS and all comparisons other than (transfer vs scratch, transfer vs zero-shot) on held-out NLST are exploratory.

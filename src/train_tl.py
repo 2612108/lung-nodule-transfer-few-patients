@@ -12,19 +12,19 @@ def subset(frac, seed):
     keep = set(order[:int(round(frac * len(pats)))]); return np.where(np.isin(mt["pid"], list(keep)))[0], mt["label"].astype(int)
 def model_for(arm, seed):
     m, fwd0 = R.build("resclf")
-    if arm != "scratch": m.load_state_dict(torch.load(f"{EXP}/ckpt/resclf_3cls_c32_s{seed}.pt", map_location="cpu"), strict=False)
+    if arm != "scratch": m.load_state_dict(torch.load(f"{EXP}/ckpt/resclf_3cls_c32_s{seed % 3}.pt", map_location="cpu"), strict=False)
     m.bin_head = torch.nn.Linear(3, 2)
-    if arm != "scratch":  # Amendment A1: start transfer arms at the zero-shot LIDC decision (benign/indeterminate vs malignant)
+    if arm not in ("scratch", "headR", "lastR", "fullR"):  # Amendment A1: start transfer arms at the zero-shot LIDC decision (benign/indeterminate vs malignant)
         with torch.no_grad(): m.bin_head.weight.copy_(torch.tensor([[0.5, 0.5, -1.0], [-0.5, -0.5, 1.0]])); m.bin_head.bias.zero_()
     m = m.to(dev)
     heads = [p for n, p in m.named_parameters() if n.startswith(("fc_common", "head_", "bin_head"))]
     trunk_last = [p for n, p in m.named_parameters() if n.startswith("res2")]
     rest = [p for n, p in m.named_parameters() if not n.startswith(("fc_common", "head_", "bin_head", "res2"))]
     if arm == "scratch": groups = [dict(params=heads + trunk_last + rest, lr=1e-3)]
-    elif arm == "head":
+    elif arm in ("head", "headR"):
         for p in trunk_last + rest: p.requires_grad_(False)
         groups = [dict(params=heads, lr=1e-3)]
-    elif arm == "last":
+    elif arm in ("last", "lastR"):
         for p in rest: p.requires_grad_(False)
         groups = [dict(params=heads, lr=1e-3), dict(params=trunk_last, lr=1e-4)]
     else: groups = [dict(params=heads, lr=1e-3), dict(params=trunk_last + rest, lr=1e-4)]
@@ -48,21 +48,26 @@ def main(arm, frac, seed, epochs=None, bs=32):
     t0 = time.time()
     for ep in range(E):
         m.train()
-        if arm == "head": m.eval()  # frozen trunk keeps BN statistics
+        if arm in ("head", "headR"): m.eval()  # frozen trunk keeps BN statistics
         perm = np.random.permutation(len(idx))
         for i in range(0, len(perm) - bs + 1, bs):
             b = torch.tensor(perm[i:i + bs], device=dev)
             loss = F.cross_entropy(fwd(m, R.augment(R.crop(Xt[b].float().unsqueeze(1), 32, True))), yt[b], weight=w)
             opt.zero_grad(set_to_none=True); loss.backward(); opt.step()
         sched.step()
+    flip = False
+    if arm.endswith("R"):  # A2 sensitivity: sign check on the run's own training patients only (no test data)
+        from sklearn.metrics import roc_auc_score as _auc
+        flip = _auc(y[idx], score(m, fwd, np.asarray(X[idx]))) < 0.5
     Xn = np.load(f"{FM}/nlst_cnn.npy", mmap_mode="r"); sn = score(m, fwd, Xn)
     D = []
     for f in sorted(glob.glob(os.path.expanduser("~/paper4/data/patches/*_cnn.npy"))): D.append(np.load(f, mmap_mode="r"))
     sd = score(m, fwd, np.concatenate(D))
+    if flip: sn, sd = 1 - sn, 1 - sd
     os.makedirs(f"{H}/results/" + os.environ.get("RUNDIR", "runs"), exist_ok=True); np.savez(f"{H}/results/" + os.environ.get("RUNDIR", "runs") + f"/{arm}_{frac}_{seed}.npz", nlst=sn, dlcs=sd)
     from sklearn.metrics import roc_auc_score
     mt = pd.read_csv(f"{FM}/nlst_meta.csv"); s = ((mt.label >= 0) & ~mt.in_luna25).values
-    rec = dict(arm=arm, frac=frac, seed=seed, epochs=E, n_patients_nodules=int(len(idx)), n_pos=int(cnt[1]), nlst_auc=float(roc_auc_score(mt.label[s], sn[s])), time_s=round(time.time() - t0))
+    rec = dict(arm=arm, frac=frac, seed=seed, epochs=E, n_patients_nodules=int(len(idx)), n_pos=int(cnt[1]), nlst_auc=float(roc_auc_score(mt.label[s], sn[s])), flip=bool(flip), time_s=round(time.time() - t0))
     open(f"{H}/logs/" + os.environ.get("RUNLOG", "runs.jsonl"), "a").write(json.dumps(rec) + "\n"); print(rec, flush=True)
 if __name__ == "__main__":
     a = sys.argv; main(a[1], float(a[2]), int(a[3]), int(a[4]) if len(a) > 4 else None)
