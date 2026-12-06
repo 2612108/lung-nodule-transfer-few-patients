@@ -6,3 +6,7 @@
 data/
 logs/*.log
 manuscript/out/
+__pycache__/
+journal/*.txt
+lit/bmel/
+manuscript/*_v1.*

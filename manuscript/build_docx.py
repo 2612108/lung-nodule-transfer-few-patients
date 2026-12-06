@@ -47,7 +47,7 @@ def main():
         n = re.match(r"\*\*Fig\. (\d+)", x).group(1); B.page_break(d)
         d.add_picture(f"{H}/figs/Fig{n}.png", width=Cm(16.5)); B.para(d, f"**Fig. {n}**")
     d.save(f"{OUT}/Manuscript.docx")
-    for n in range(1, 4):
+    for n in range(1, 5):
         for e in ("tif", "eps"): shutil.copy(f"{H}/figs/Fig{n}.{e}", f"{OUT}/Fig{n}.{e}")
     print("built", sorted(os.listdir(OUT)))
 if __name__ == "__main__": main()

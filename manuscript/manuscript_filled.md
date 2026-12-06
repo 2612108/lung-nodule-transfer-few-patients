@@ -1,4 +1,4 @@
-# Transfer learning for lung nodule malignancy classification with few target patients: a learning-curve study with held-out and external testing
+# Fine-tuning a public lung nodule model with few outcome-labeled patients: comparison with training from scratch and with the unchanged model
 
 Quang-Tuyen Lai^1^ (ORCID 0009-0003-9898-9696), Thanh-Nghia Nguyen^1,*^ (ORCID 0000-0001-7366-2257)
 
@@ -10,74 +10,76 @@ Quang-Tuyen Lai^1^ (ORCID 0009-0003-9898-9696), Thanh-Nghia Nguyen^1,*^ (ORCID 0
 
 ## Abstract
 
-**Purpose** A screening site that trains its own nodule malignancy model often has only a few hundred patients with confirmed outcomes. We asked how much pretraining on public radiologist ratings helps, which layers to retrain, and when the benefit disappears.
+**Purpose** A screening site that builds its own nodule malignancy model often has only a few hundred patients with confirmed outcomes. We asked whether fine-tuning a public model helps such a site, compared both with training from scratch and with using the public model unchanged.
 
-**Methods** A three-dimensional convolutional neural network (0.21 million parameters) was pretrained on LIDC-IDRI radiologist ratings. It was then adapted to nested patient subsets of LUNA25 (5% to 100%; 106 to 2120 patients; 12 to 555 cancers) by head retraining, last-block fine-tuning, or full fine-tuning, and compared with training from scratch (three seeds; settings fixed in a protocol). The primary test set was 648 National Lung Screening Trial (NLST) patients not in LUNA25 (2617 nodules, 745 malignant). The external test set was the Duke Lung Cancer Screening dataset (1613 patients, 144 with cancer).
+**Methods** A three-dimensional convolutional network pretrained on LIDC-IDRI radiologist ratings was adapted to random patient subsets of LUNA25 (106 to 2120 patients; ten subsets per size). Head retraining, last-block fine-tuning, and full fine-tuning were compared with training from scratch and with the unchanged (zero-shot) model. The primary test set was 648 National Lung Screening Trial (NLST) patients not in LUNA25. The external set was the Duke Lung Cancer Screening dataset (1613 patients).
 
-**Results** With 106 patients, full fine-tuning reached an area under the curve (AUC) of 0.904 on held-out NLST versus 0.848 from scratch (difference +0.056 (95% CI, 0.035 to 0.076)). Single training runs were more stable after transfer (AUC 0.869 ± 0.020 vs 0.767 ± 0.049). The gain was +0.018 (0.006 to 0.028) with 212 patients and absent from 530 patients onward. Head retraining was worse than scratch from 530 patients onward. On the external set, transfer helped only with 106 patients (+0.037 (0.003 to 0.069)). A foundation-model probe and nodule size were weaker.
+**Results** With 106 patients, full fine-tuning reached a mean single-run area under the curve (AUC) of 0.867 on held-out NLST, against 0.793 from scratch (+0.074) and 0.863 for the zero-shot model (+0.004). Fine-tuning exceeded the zero-shot model on held-out NLST from 212 to 530 patients onward (+0.043 to +0.061 with 530 or more). It did not exceed it on the external set at any size (−0.011 to +0.019), or on NLST nodules marked by one reader group.
 
-**Conclusion** Starting from a public rating-trained model is worthwhile when fewer than about 200 outcome-labeled patients are available; beyond about 500 patients, training from scratch is as good.
+**Conclusion** With about 100 outcome-labeled patients, fine-tuning beat training from scratch but not the unchanged public model. Sites should test the public model before fine-tuning it.
 
 **Keywords** Lung neoplasms · Pulmonary nodule · Transfer learning · Deep learning · Computed tomography · Sample size
 
 ## Introduction
 
-Low-dose computed tomography (CT) screening reduces lung cancer mortality [1, 2], but most screen-detected nodules are benign, and deciding which nodules need work-up remains difficult [3]. Deep learning models estimate nodule malignancy with high discrimination when they are trained on thousands of screening examinations [4–6]. Most hospitals and screening programs, however, cannot assemble such data. Labels need pathology or long follow-up, and expert annotation is costly [7, 8]. A new site may have only a few hundred patients with confirmed outcomes.
+Low-dose computed tomography (CT) screening reduces lung cancer mortality [1, 2], but most screen-detected nodules are benign. Deciding which nodules need work-up remains difficult [3]. Deep learning models estimate nodule malignancy with high discrimination when they are trained on thousands of screening examinations [4–6]. Most hospitals and screening programs cannot assemble such data. Labels need pathology or long follow-up, and expert annotation is costly [7, 8]. A new site may have only a few hundred patients with confirmed outcomes.
 
-Two remedies are common when labels are scarce. One is to create more training data, for example by synthesis [9, 10] or by semi-supervised and self-supervised learning [11, 12]. The other is transfer learning: start from a model trained on another dataset and adapt it to the target data [13–15]. For medical images, the value of transfer depends on the size of the target set, on how close the source task is to the target task, and on how much of the network is retrained [16–19]. Retraining only the output layer keeps the source features, while full fine-tuning can adapt them but may also distort them [20]. For three-dimensional CT, pretrained models such as Models Genesis, Med3D, and the FMCIB foundation model have been proposed as starting points [21–23].
+Two remedies are common when labels are scarce. One is to create more training data, for example by synthesis [9, 10] or by semi-supervised and self-supervised learning [11, 12]. The other is transfer learning: start from a model trained on another dataset and adapt it to the target data [13–15]. For medical images, its value depends on the target size, the similarity of source and target tasks, and how much of the network is retrained [16–19]. Retraining only the output layer keeps the source features. Full fine-tuning can adapt them but may also distort them [20]. For three-dimensional CT, pretrained models such as Models Genesis, Med3D, and the FMCIB foundation model have been proposed as starting points [21–23].
 
-For lung nodules, the evidence on these questions is incomplete. Obreja et al. measured how performance grows with the size of the training set, but without transfer [24]. Tushar et al. compared several pretrained starting points across screening datasets, but at a single training size [25]. Other studies transferred models between populations or compared adaptation methods, again at one training size [26, 27]. In addition, the largest public nodule dataset with expert labels, LIDC-IDRI, carries radiologist ratings of suspected malignancy rather than confirmed diagnoses [28]. Whether a model trained on such ratings is a useful starting point for outcome-labeled screening data has not been measured across target sizes.
+For lung nodules, the evidence is incomplete. Obreja et al. measured how performance grows with the size of the training set, but without transfer [24]. Tushar et al. compared several pretrained starting points across screening datasets at a single training size [25]. Other studies transferred models between populations or compared adaptation methods, again at one training size [26, 27]. Most such studies compare fine-tuning with training from scratch. A site, however, has a third option: to use a public model as it is, with no local training. If the public model already performs well, the useful question is whether local fine-tuning improves on it, not whether it improves on a weak model trained from scratch. In addition, the largest public nodule dataset with expert labels, LIDC-IDRI, carries radiologist ratings of suspected malignancy rather than confirmed diagnoses [28]. How a model trained on such ratings compares with outcome-trained models has not been measured across target sizes.
 
-We therefore asked three practical questions. First, how much does starting from a public model pretrained on LIDC-IDRI ratings improve discrimination when a site has few outcome-labeled patients? Second, which part of the network should be retrained? Third, at what number of target patients does the benefit disappear? We answered them with a prespecified learning-curve study on public screening data, with a held-out test set and an external test set.
+We therefore asked three questions. First, with how many outcome-labeled patients does fine-tuning a rating-trained public model beat training from scratch? Second, with how many does it beat the unchanged public model? Third, which part of the network should be retrained? We answered them with a prespecified learning-curve study on public screening data, with a held-out test set and an external test set.
 
 ## Materials and methods
 
-### Study design
+### Study design and protocol history
 
-The study followed a written protocol that fixed the data, training settings, arms, and analyses before any training run (repository commit 98aa337). One amendment was made after smoke tests and before the main runs (commit 8da03e2; see Model adaptation). The design is summarized in Fig. 1. No test data were used for training, model selection, or any setting.
+The study followed a written protocol that fixed the data, training settings, arms, and analyses before any training run (repository commit 98aa337). Two amendments followed, both recorded before the runs they affect. Amendment A1 (commit 8da03e2) set the initialization of the new output layer after smoke tests (see Model adaptation). Amendment A2 (commit f384751) was made after the first three runs per size had been analyzed and reviewed. The first analysis averaged the scores of three models trained on three different patient subsets. Such a score corresponds to no model that a single site could build. A2 therefore made the AUC of a single training run the primary estimand and added seven new subsets per size (ten in total). It also made the zero-shot model a co-primary comparator and added two sensitivity analyses. The first analysis is reported as a secondary result. The design is summarized in Fig. 1. No test data were used for training or model selection.
 
 ### Data
 
-*Source data.* LIDC-IDRI contains thoracic CT scans with nodules of 3 mm or larger marked by up to four radiologists, who rated the likelihood of malignancy from 1 to 5 [28]. Nodules were grouped by the mean rating into benign (below 2.5), indeterminate (2.5 to below 3.5), and malignant (3.5 or higher). The source model used 733 patients with 2259 nodules. Patients with a pathology diagnosis record were kept out of source training.
+*Source data.* In LIDC-IDRI, up to four radiologists marked nodules of 3 mm or larger on thoracic CT and rated their likelihood of malignancy from 1 to 5 [28]. Nodules were grouped by the mean rating into benign (below 2.5), indeterminate (2.5 to below 3.5), and malignant (3.5 or higher). The source model used 733 patients with 2259 nodules. Patients with a pathology diagnosis record were kept out of source training.
 
 *Target data.* LUNA25 is a public development set of nodules from NLST participants [29, 30]. It contains 2120 patients with 6163 annotated nodules, of which 555 are labeled malignant from the NLST cancer outcome. LUNA25 served only as the target training pool.
 
-*Held-out NLST test set (primary).* CT series and three independent expert annotation collections were obtained from the National Cancer Institute Imaging Data Commons [31, 32]: NLST-Sybil bounding boxes of screen-detected cancers [6, 33], NLSTSeg lesion segmentations [34], and LIDC-annot-NLST501, in which four radiologists per scan marked nodules with the LIDC protocol [35]. A lesion was malignant if it matched a cancer annotated in NLST-Sybil or NLSTSeg on the examination of the diagnosis year. It was benign if it was a LIDC-protocol nodule in a participant without a lung cancer diagnosis during the trial. Lesions without a clear reference standard and cancer locations on earlier examinations were excluded. All participants in LUNA25 were removed. The test set had 648 patients with 2617 nodules, 745 of them malignant. Because these patients come from the same trial as LUNA25, we call this set held-out rather than external.
+*Held-out NLST test set (primary).* CT series and three independent expert annotation collections were obtained from the National Cancer Institute Imaging Data Commons [31, 32]. These were NLST-Sybil bounding boxes of screen-detected cancers [6, 33], NLSTSeg lesion segmentations [34], and LIDC-annot-NLST501, in which four radiologists per scan marked nodules with the LIDC protocol [35]. A lesion was malignant if it matched a cancer annotated on the examination of the diagnosis year. It was benign if it was a LIDC-protocol nodule in a participant without a lung cancer diagnosis during the trial. Lesions without a clear reference standard were excluded, and all LUNA25 participants were removed. The test set had 648 patients with 2617 nodules, 745 of them malignant. These patients come from the same trial as LUNA25, so we call the set held-out rather than external.
 
-*External test set (secondary).* The Duke Lung Cancer Screening (DLCS) dataset contains annotated nodules on one screening CT per patient from a different institution, period, and scanner fleet [36, 37]. It had 1613 patients, 144 labeled as having lung cancer. Because DLCS gives the cancer label per patient, the patient score was the maximum nodule score.
+*LIDC-protocol subset.* Most malignant lesions in the held-out set came from the cancer annotation projects, whereas all benign lesions were LIDC-protocol nodules. A model could therefore exploit differences between annotation projects, for example in how lesion centers were placed. A prespecified sensitivity analysis used only LIDC-annot-NLST501 nodules (1938 nodules in 356 patients, 66 malignant), where benign and malignant nodules were marked by the same readers.
+
+*External test set.* The Duke Lung Cancer Screening (DLCS) dataset contains annotated nodules on one screening CT per patient from a different institution, period, and scanner fleet [36, 37]. It had 1613 patients, 144 with lung cancer. DLCS gives the cancer label per patient, so the patient score was the maximum nodule score.
 
 ### Preprocessing
 
-The same preprocessing was applied to all datasets. Each nodule was cut from the CT volume around its annotated center, resampled to 1-mm isotropic voxels, padded or cropped to 64 × 64 × 64 mm, and windowed from −1000 to 400 HU, scaled to [0, 1]. The network received the central 32-mm cube. Training used random flips, 90° rotations, shifts of up to 4 voxels, and small intensity changes.
+The same preprocessing was applied to all datasets. Each nodule was cut from the CT volume around its annotated center, resampled to 1-mm isotropic voxels, and padded or cropped to 64 × 64 × 64 mm. Intensities were windowed from −1000 to 400 HU and scaled to [0, 1]. The network received the central 32-mm cube. Training used random flips, 90° rotations, shifts of up to 4 voxels, and small intensity changes.
 
 ### Network and source training
 
-The network was a compact three-dimensional residual CNN [38] with 0.21 million parameters. It had a 16-channel input convolution, two residual blocks with 32 and 64 channels, each followed by max pooling, global average pooling, a 32-unit fully connected layer with dropout of 0.4, and a three-class output for the LIDC groups. Three source models (seeds 0 to 2) were trained on LIDC-IDRI for 60 epochs with AdamW [39] (learning rate 10^−3^, weight decay 10^−3^, batch size 32, cosine schedule with 5 warm-up epochs, class-weighted cross-entropy). The checkpoint with the best macro F1 score on a LIDC validation split of 110 patients was kept. The source models never saw LUNA25, NLST, or DLCS images.
+The network was a compact three-dimensional residual CNN [38] with 0.21 million parameters. It had a 16-channel input convolution and two residual blocks with 32 and 64 channels, each followed by max pooling. Global average pooling, a 32-unit fully connected layer with dropout of 0.4, and a three-class output for the LIDC groups followed. Three source models were trained on LIDC-IDRI for 60 epochs with AdamW [39]. Settings were a learning rate of 10^−3^, weight decay of 10^−3^, batch size 32, a cosine schedule with 5 warm-up epochs, and class-weighted cross-entropy. The checkpoint with the best macro F1 score on a LIDC validation split of 110 patients was kept. The source models never saw LUNA25, NLST, or DLCS images.
 
-### Model adaptation (target training)
+### Model adaptation
 
 For the binary target task, a linear layer mapped the three source outputs to two classes (benign, malignant). Four arms were trained on each target subset:
 
 - *Scratch*: random initialization; all layers trained with a learning rate of 10^−3^.
-- *Head retraining*: LIDC weights; convolutional layers frozen (batch-normalization statistics included); fully connected layers trained (10^−3^).
+- *Head retraining*: LIDC weights; convolutional layers frozen, including batch-normalization statistics; fully connected layers trained (10^−3^).
 - *Last-block fine-tuning*: LIDC weights; the second residual block (10^−4^) and the fully connected layers (10^−3^) trained.
 - *Full fine-tuning*: LIDC weights; all layers trained (10^−4^ for convolutional layers, 10^−3^ for fully connected layers).
 
-All arms used the same optimizer, augmentation, batch size, and class-weighted loss as the source training. Small subsets contain too few cancers for a stable validation split. Therefore, no checkpoint was selected: each run trained for a fixed number of epochs, E = round(60/√f) for target fraction f (268, 190, 120, 85, and 60 epochs for 5%, 10%, 25%, 50%, and 100%), and the last epoch was used.
+All arms used the same optimizer, augmentation, batch size, and class-weighted loss as the source training. Small subsets contain too few cancers for a stable validation split, so no checkpoint was selected. Each run trained for a fixed number of epochs, E = round(60/√f) for target fraction f, and the last epoch was used. This gave 268, 190, 120, 85, and 60 epochs for 5%, 10%, 25%, 50%, and 100%.
 
-Amendment A1 concerned the new binary layer. In smoke tests on a 5% subset, a randomly initialized binary layer on top of the LIDC outputs sometimes converged to an inverted solution (held-out NLST AUC 0.36). For the three transfer arms, the binary layer was therefore initialized at the zero-shot decision of the source model: malignant output minus the mean of the benign and indeterminate outputs. The scratch arm kept a random layer. This change was recorded before the main runs.
+Under Amendment A1, the binary layer of the transfer arms started at the zero-shot decision of the source model. This decision was the malignant output minus the mean of the benign and indeterminate outputs. The scratch arm kept a random layer. A1 was prompted by a smoke test on a 5% subset, in which a randomly initialized layer gave an inverted solution. That smoke test was scored on held-out NLST (AUC 0.36). To check whether A1 depended on this use of test data, A2 added three sensitivity arms. They repeated the transfer arms with a random binary layer and flipped the score sign only if the AUC on the run's own training patients was below 0.5. These arms were run at 5% and 10%.
 
 ### Target subsets
 
-Target fractions were 5%, 10%, 25%, 50%, and 100% of the 2120 LUNA25 patients (106, 212, 530, 1060, and 2120 patients). For each seed, patients were randomly ordered once, and each subset contained the first patients of that order, so smaller subsets were nested within larger ones. All nodules of the selected patients were used. Seeds 0 to 2 set both the subset and the initialization; the transfer arms used the source model with the same seed. The 5% subsets contained 12 to 31 cancers, the 10% subsets 36 to 59, and the 25% subsets 145 to 158 (Table 1).
+Target fractions were 5%, 10%, 25%, 50%, and 100% of the 2120 LUNA25 patients (106, 212, 530, 1060, and 2120 patients). For each subset index k = 0 to 9, patients were randomly ordered once, and each subset contained the first patients of that order. Smaller subsets were therefore nested within larger ones. All nodules of the selected patients were used. Run k used subset k, random seed k, and source model k mod 3. At 100%, all subsets are identical and k varies only the initialization. The 5% subsets contained 12 to 42 cancers (Table 1).
 
 ### Reference models
 
-Three reference models used the same subsets. The *zero-shot LIDC model* applied the source models without target training; its score was the softmax probability of the malignant class. The *size-only model* was a logistic regression on the log of the automatic nodule diameter, measured in the same way in every dataset (largest sphere inside the −400 HU mask within 5 mm of the nodule center). The *FMCIB probe* was a logistic regression (regularization C = 3 × 10^−4^, class-balanced, fixed in advance) on frozen features of the FMCIB foundation model [23].
+The *zero-shot LIDC model* applied source model k mod 3 without any target training; its score was the softmax probability of the malignant class. The *size-only model* was a logistic regression on the log of the automatic nodule diameter. The diameter was measured in the same way in every dataset (largest sphere inside the −400 HU mask within 5 mm of the nodule center). Because the AUC of a monotone function of size does not depend on the fitted slope, this model has the same AUC at every training size. The *FMCIB probe* was a logistic regression (regularization C = 3 × 10^−4^, class-balanced, fixed in advance) on frozen features of the FMCIB foundation model [23]. It was fitted on the same subsets.
 
 ### Statistical analysis
 
-The primary endpoint was the nodule-level area under the receiver operating characteristic curve (AUC) on held-out NLST for each arm and fraction. As prespecified, the scores of the three seeds were averaged, and the AUC of the averaged score was reported. To show what a single training run gives, the mean and standard deviation (SD) of the three single-run AUCs were also reported. Confidence intervals (CIs) came from 2000 bootstrap resamples of patients, keeping all nodules of a patient together [40]. The primary comparison was each transfer arm against scratch at the same fraction, using the paired difference over the same resamples. DLCS AUCs were computed at the patient level with a patient bootstrap. A prespecified equivalence criterion asked at which fraction the lower 95% bound of an arm's AUC exceeded the AUC of scratch with all data minus 0.02. Comparisons with the zero-shot model were not prespecified and are labeled post hoc. Reporting followed the Checklist for Artificial Intelligence in Medical Imaging where applicable [41].
+The primary endpoint was the nodule-level area under the receiver operating characteristic curve (AUC) on held-out NLST. For each arm and size, we report the mean AUC of the ten single runs. Its 95% confidence interval (CI) came from a two-level bootstrap with 2000 replicates [40]. Each replicate resampled the ten runs and then the test patients, keeping all nodules of a patient together. Differences between arms were paired by subset index k and by the same patient resample. The two primary comparisons were each transfer arm against scratch and against the zero-shot model at the same size. "Transfer is worthwhile" required a gain over both. A prespecified equivalence criterion asked whether the lower 95% bound of an arm's AUC exceeded the AUC of scratch with all data minus 0.02. CIs of differences that contained 0 were not taken as evidence of equivalence. DLCS AUCs were computed at the patient level. The LIDC-protocol subset and the sensitivity arms were prespecified sensitivity analyses. All DLCS comparisons and comparisons with the FMCIB probe and size were exploratory, without correction for multiplicity. Reporting followed the Checklist for Artificial Intelligence in Medical Imaging where applicable [41].
 
 ### Software and use of AI tools
 
@@ -87,49 +89,57 @@ Analyses used Python 3.12, PyTorch 2.11, and scikit-learn 1.9 on one NVIDIA GeFo
 
 ### Data
 
-The target subsets and test sets are summarized in Table 1. The held-out NLST set had 2617 nodules in 648 patients (745 malignant). DLCS had 1613 patients (144 with cancer).
+The target subsets and test sets are summarized in Table 1. All 200 planned main runs and 60 sensitivity runs were completed. Table 2 gives the AUCs of all arms, and Fig. 2 shows the learning curves.
 
-### Held-out NLST
+### Held-out NLST: transfer against scratch
 
-Results for all arms are given in Table 2 and Fig. 2a. With 106 target patients, every transfer arm was better than scratch. Scratch reached 0.848 (95% CI, 0.824–0.871). Head retraining reached 0.902, last-block fine-tuning 0.909, and full fine-tuning 0.904. The differences from scratch were +0.054 (95% CI, 0.030 to 0.076), +0.060 (95% CI, 0.040 to 0.080), and +0.056 (95% CI, 0.035 to 0.076) (Fig. 3a). With 212 patients, the gain was smaller: +0.021 (95% CI, 0.010 to 0.033) for last-block and +0.018 (95% CI, 0.006 to 0.028) for full fine-tuning, while head retraining did not differ from scratch (−0.007 (95% CI, −0.025 to 0.008)).
+With 106 patients, scratch reached a mean single-run AUC of 0.793 (95% CI, 0.759–0.826). Head retraining reached 0.853, last-block fine-tuning 0.871, and full fine-tuning 0.867. The paired differences from scratch were +0.060 (95% CI, 0.024 to 0.098), +0.078 (95% CI, 0.050 to 0.107), and +0.074 (95% CI, 0.046 to 0.100) (Fig. 3a). With 212 patients, the gains were +0.034 for last-block and +0.036 for full fine-tuning. From 530 patients onward, last-block and full fine-tuning were within 0.01 of scratch (−0.007 to +0.009), and head retraining was worse than scratch (−0.027 with all patients).
 
-From 530 patients onward, last-block and full fine-tuning were equal to scratch (differences between −0.006 and +0.004). Scratch reached 0.926 (95% CI, 0.910–0.941) with 530 patients and 0.932 (95% CI, 0.917–0.946) with all 2120. Head retraining, in contrast, stayed near 0.91 and was worse than scratch at 530, 1060, and 2120 patients (−0.019 (95% CI, −0.033 to −0.007), −0.022 (95% CI, −0.036 to −0.011), and −0.024 (95% CI, −0.039 to −0.013)).
+Transfer also reduced run-to-run variation (Fig. 4). With 106 patients, single-run AUCs ranged from 0.71 to 0.85 from scratch (SD 0.045) and from 0.82 to 0.89 after full fine-tuning (SD 0.024).
 
-### Run-to-run variability
+### Held-out NLST: transfer against the unchanged model
 
-Single training runs varied much more without transfer (Fig. 3b). With 106 patients, single-run AUCs from scratch were 0.81, 0.71, and 0.78 (mean 0.767 ± 0.049), against 0.86, 0.86, and 0.89 for full fine-tuning (mean 0.869 ± 0.020). With 212 patients, they were 0.87, 0.87, and 0.79 and 0.89, 0.90, and 0.88. From 530 patients onward, the SD was 0.011 or less for every arm. Averaging three runs therefore hid much of the gap at small sizes: for a site that trains one model, the expected gain from full fine-tuning with 106 patients was about 0.10 AUC rather than 0.06.
-
-### Reference models
-
-The zero-shot LIDC model, with no target training, reached 0.869 (95% CI, 0.844–0.893), numerically higher than scratch with 106 patients. In a post hoc comparison on held-out NLST, fine-tuning on 106 patients improved on the zero-shot model (+0.036 (95% CI, 0.017 to 0.055) for full fine-tuning), and the improvement grew to +0.061 with all patients. The FMCIB probe reached 0.836 to 0.866 and was below scratch from 212 patients onward (−0.039 (95% CI, −0.054 to −0.025) at 212 patients). Size alone reached 0.719 (95% CI, 0.686–0.751).
+The zero-shot LIDC model reached 0.863 (95% CI, 0.838–0.887) with no target training. With 106 patients, no fine-tuned arm was better than it (Fig. 3b): the differences were +0.008 (95% CI, −0.014 to 0.029) for last-block and +0.004 (95% CI, −0.019 to 0.025) for full fine-tuning. With 212 patients, full fine-tuning was marginally better (+0.020 (95% CI, 0.001 to 0.040)), and last-block fine-tuning was not (+0.018 (95% CI, −0.001 to 0.037)). From 530 patients onward, last-block and full fine-tuning were better than the zero-shot model (+0.043 to +0.061). Scratch also exceeded it from 530 patients (+0.039). Thus, by the prespecified rule, transfer was worthwhile on held-out NLST from 212 patients for full fine-tuning only, and from 530 patients for both fine-tuning arms.
 
 ### Equivalence criterion
 
-The equivalence threshold was 0.912 (scratch with all data, 0.932, minus 0.02). Scratch met it from 1060 patients (lower bound 0.914). Full fine-tuning met it at 530 patients (lower bound 0.913) but not at 1060 (0.911). Last-block fine-tuning (0.907 at 530 patients) and head retraining never met it. For scratch, last-block, and full fine-tuning, all lower bounds from 530 patients onward lay within 0.01 of the threshold. The data therefore do not support a precise number of patients saved by transfer.
+The equivalence threshold was 0.907 (scratch with all data, 0.927, minus 0.02). No arm met it with fewer than 2120 patients. The highest lower bounds were 0.902 for full fine-tuning and 0.902 for scratch with 1060 patients. Even full fine-tuning with all patients did not meet it (0.906). The data therefore do not support a claim about the number of patients saved by transfer.
 
-### External DLCS
+### Sensitivity analyses
 
-On DLCS, all models reached lower AUCs than on held-out NLST (Table 2; Fig. 2b). With 106 patients, scratch reached 0.720 (95% CI, 0.671–0.765), and transfer helped: +0.046 (95% CI, 0.010 to 0.081) for last-block and +0.037 (95% CI, 0.003 to 0.069) for full fine-tuning. From 212 patients onward, no transfer arm was better than scratch, and all arms lay between 0.77 and 0.80. Last-block fine-tuning was slightly below scratch at 530 patients (−0.019 (95% CI, −0.038 to −0.002)). Size alone reached 0.719 (95% CI, 0.668–0.767), the zero-shot model 0.765 (95% CI, 0.719–0.809), and the FMCIB probe 0.746 to 0.788. In a post hoc comparison, fine-tuning on 106 or 212 patients did not improve on the zero-shot model on DLCS (−0.009 (95% CI, −0.035 to 0.015) and +0.008 (95% CI, −0.015 to 0.031) for full fine-tuning), whereas scratch with 106 patients was worse than it (−0.046 (95% CI, −0.085 to −0.007)).
+On the LIDC-protocol subset, the zero-shot model reached 0.952 (95% CI, 0.909–0.983) (Table 2; Fig. 2b). No fine-tuned arm was better than it at any size (−0.034 to +0.010). With 106 patients, full fine-tuning was worse (−0.034 (95% CI, −0.059 to −0.008)), and scratch was worse still (−0.098). With all patients, scratch reached 0.955 (+0.003 against the zero-shot model).
+
+With a random binary layer (Table 3; Fig. 4), full fine-tuning was still better than scratch with 106 patients (+0.056 (95% CI, 0.026 to 0.086)). Head retraining and last-block fine-tuning, however, gave four of 20 runs with an AUC below 0.75 at this size, including two near-inverted runs (AUC 0.40 and 0.41). The sign check on training data caught one run, at 212 patients. Thus, A1 mattered for the partly frozen arms, and inverted solutions could not be detected reliably from training data.
+
+### External DLCS (exploratory)
+
+On DLCS, all models reached lower AUCs than on held-out NLST (Fig. 2c). The zero-shot model reached 0.762 (95% CI, 0.715–0.807). Scratch with 106 patients was worse than it (−0.044 (95% CI, −0.077 to −0.009)). No fine-tuned arm was better than the zero-shot model at any size (−0.011 to +0.019; Fig. 3c). Scratch with all patients reached 0.788 (95% CI, 0.741–0.831) (+0.025 (95% CI, 0.000 to 0.054)). The FMCIB probe reached 0.745 to 0.785, and size alone 0.719.
+
+### Other reference models and the first analysis
+
+On held-out NLST, the FMCIB probe reached 0.827 to 0.863, below fine-tuning at every size, and size alone 0.719 (95% CI, 0.686–0.751). In the first analysis (scores averaged over three subsets), full fine-tuning with 106 patients reached 0.904, against 0.848 from scratch.
 
 ## Discussion
 
-Starting from a small CNN pretrained on public radiologist ratings helped when the target site had few outcome-labeled patients. With 106 patients (12 to 31 cancers), fine-tuning raised the held-out AUC by about 0.06 and made single runs far more stable. With 212 patients, the gain was about 0.02. From about 530 patients (about 150 cancers) onward, training from scratch was as good, and freezing the convolutional layers was worse. The external test confirmed the gain only at the smallest size.
+Starting from a small CNN pretrained on public radiologist ratings helped a site with few outcome-labeled patients only relative to training from scratch. With 106 patients, fine-tuning raised the mean single-run AUC by about 0.07 and made runs far more stable. It did not, however, improve on the pretrained model used as it was. On the held-out NLST set, local fine-tuning added discrimination from about 212 to 530 patients onward. On nodules marked by one reader group and on an external dataset, it did not add discrimination at any size we tested.
 
-These results agree with general findings on transfer learning: pretraining helps most when target data are scarce, and its benefit fades as the target set grows [13, 16, 18]. Our data add the size at which this happens for nodule malignancy on screening CT. Obreja et al. found that a nodule model trained on only part of the NLST data could be non-inferior to one trained on all of it [24]. Our curves show the same flattening and add the transfer arms, which raise the start of the curve but not its end.
+Most transfer-learning studies compare fine-tuning only with training from scratch [13, 16, 18]. Against that baseline, our results agree with prior work: pretraining helps most when target data are scarce, and its benefit fades as the target set grows. Obreja et al. found a similar flattening of the learning curve for NLST nodules without transfer [24]. Our results show that the comparison with scratch can mislead a small site. Scratch with 106 patients was a weak model, so a large gain over it says little. The unchanged public model was the stronger and cheaper option, and it needed no local labels at all.
 
-The choice of what to retrain mattered more than expected. Head retraining was competitive with 106 patients but fell behind once more data were available. Features learned from radiologist ratings on LIDC-IDRI are therefore useful but not sufficient for outcome labels. Fine-tuning the last block or the whole network let the model adapt them, and the two did not differ. This agrees with transfer benchmarks in which fine-tuning generally outperformed fixed pretrained features [17, 19]. A practical rule follows: fine-tune at least the last block, with a lower learning rate for the pretrained layers.
+The three test sets disagreed on the value of target training, and the disagreement is informative. On the full held-out NLST set, models trained on LUNA25 outcomes, including scratch, beat the zero-shot model by up to 0.06 AUC. On the LIDC-protocol subset and on DLCS, the gain was near zero. LUNA25 and the held-out malignant lesions both come from NLST cancer annotations, while the benign lesions come from the LIDC-protocol project. Part of the gain on the full held-out set may therefore reflect cues shared by the cancer annotation projects rather than better malignancy features. The LIDC-protocol subset removes this cue but favors the source model, whose labels came from the same protocol. DLCS, which shares neither, is the fairest test. There, the unchanged model was as good as any fine-tuned model. Such shifts between datasets are a known source of overestimated performance [42, 43].
 
-The source labels are radiologist opinions, while the target labels are cancer outcomes. The zero-shot model, never trained on outcomes, still reached an AUC of 0.869 on held-out NLST. Ratings thus carry much of the information that outcome labels need. However, they are not the same: a few hundred outcome-labeled patients were enough to improve on the zero-shot model. We also found that a new output layer on top of the rating outputs could converge to an inverted solution in very small subsets. Initializing this layer at the source decision solved the problem. We report this because others reusing rating-trained models may meet the same failure.
+The choice of what to retrain mattered. Head retraining fell behind scratch once 530 or more patients were available. Features learned from radiologist ratings are therefore useful but not sufficient for outcome labels when many outcome labels exist. Last-block and full fine-tuning gave similar results, in line with transfer benchmarks in which fine-tuning outperformed fixed features [17, 19]. The new output layer also needed care. With a random initialization, partly frozen models sometimes converged to near-inverted solutions with 106 patients. A sign check on the training data did not reveal them. Initializing the new layer at the source decision avoided this failure. Others reusing rating-trained models may meet the same problem.
 
-The frozen foundation-model probe was weaker than the small task-specific network trained on the same patients. A frozen general-purpose encoder with a linear probe is therefore not a substitute for fine-tuning a task-specific model, at least for this task. Size alone reached about 0.72 on both test sets, so all learned models carried information beyond size.
+Our first analysis shows a reporting pitfall. Averaging the scores of models trained on different subsets raised the AUC with 106 patients from 0.867 to 0.904. Such an ensemble uses more than 106 patients, so learning-curve studies should report single runs over many subsets.
 
-The external results were weaker and less clear. On DLCS, all models reached 0.72 to 0.80, and transfer helped only with 106 patients. Even there, the fine-tuned models were no better than the unchanged LIDC model, so the gain over scratch came from the source model rather than from the target data. DLCS differs from NLST in scanners, period, and nodule annotation [36], and the shift from LUNA25 to DLCS affected all arms in a similar way. Transfer from LIDC-IDRI therefore did not make the models more robust to a new site; it only made them better with few target patients. Larger target sets did not improve DLCS performance beyond about 530 patients either, which suggests that the remaining gap is due to dataset shift rather than to training size [42, 43].
+The frozen foundation-model probe was weaker than fine-tuning on held-out NLST and close to the other models on DLCS. Size alone reached about 0.72 on both test sets, so all learned models carried information beyond size.
 
-This study has limitations. First, the held-out NLST set comes from the same trial as LUNA25, so it tests new patients but not new scanners or populations; DLCS was added for this reason. Second, three seeds per fraction give a limited estimate of run-to-run variability, and the subsets at 5% differed in their number of cancers (12 to 31). Third, the training length was fixed by a rule rather than tuned; this is realistic for small sites but may favor some arms. Fourth, we tested one source dataset and one small network; larger networks or other sources may behave differently. Fifth, the malignant and benign nodules in the held-out set came partly from different annotation projects, which may make the task easier than in practice; this applies to all arms alike. Sixth, calibration and clinical decision thresholds were not studied.
+For practice, a site should first evaluate an available public model on its own data. With more than a few hundred outcome-labeled patients, fine-tuning at least the last block may then be tried. Any gain should be confirmed on data that do not share annotation sources with the training data.
+
+This study has limitations. First, the held-out NLST set comes from the same trial as LUNA25 and has the annotation-source imbalance described above. We addressed this with the LIDC-protocol subset and with DLCS, but each has its own bias. Second, the LIDC-protocol subset had only 66 malignant nodules, and DLCS only 144 patients with cancer, so differences of about 0.02 cannot be excluded. Third, the training length was fixed by a rule rather than tuned. This is realistic for small sites but may favor some arms. Fourth, we tested one source dataset and one small network. Larger networks, fine-tuned foundation models such as Models Genesis or FMCIB [21, 23], or other sources may behave differently. Fifth, Amendment A1 was prompted by a smoke test scored on test data, and A2 was made after the first results were seen. Both amendments were recorded before the runs they affect, and all results under the first analysis are reported. Sixth, calibration and clinical decision thresholds were not studied.
 
 ## Conclusion
 
-For a screening site that wants to train its own nodule malignancy model, fine-tuning a public model pretrained on LIDC-IDRI ratings is worthwhile when fewer than about 200 outcome-labeled patients are available. At least the last block should be fine-tuned. With more than about 500 patients, training from scratch is as good, and transfer from LIDC-IDRI does not by itself make the model more robust to a new institution.
+For a screening site with about 100 outcome-labeled patients, fine-tuning a public model pretrained on LIDC-IDRI ratings beat training from scratch. It did not beat the unchanged public model. Fine-tuning added discrimination only with a few hundred patients or more, and this gain did not carry over to an external dataset. Sites should evaluate a public model as it is before fine-tuning it.
 
 <!--REFERENCES-->
 1. The National Lung Screening Trial Research Team. Reduced Lung-Cancer Mortality with Low-Dose Computed Tomographic Screening. N Engl J Med. 2011;365:395-409. https://doi.org/10.1056/NEJMoa1102873
@@ -191,9 +201,9 @@ For a screening site that wants to train its own nodule malignancy model, fine-t
 
 **Consent to publish** Not applicable. No images of individual patients are shown.
 
-**Data availability** LIDC-IDRI, LUNA25, NLST, NLST-Sybil, NLSTSeg, LIDC-annot-NLST501, and DLCS are publicly available from the cited repositories.
+**Data availability** LIDC-IDRI, LUNA25, NLST, NLST-Sybil, NLSTSeg, LIDC-annot-NLST501, and DLCS are publicly available from the cited repositories. The list of held-out NLST lesions is available in the code repository.
 
-**Code availability** The protocol, training and analysis code, and the subset definitions are available at https://github.com/2612108/lung-nodule-transfer-few-patients.
+**Code availability** The protocol with its amendments, the training and analysis code, the subset definitions, and the trained weights are available at https://github.com/2612108/lung-nodule-transfer-few-patients.
 
 <!--TABLES-->
 
@@ -201,52 +211,71 @@ For a screening site that wants to train its own nodule malignancy model, fine-t
 
 | Set | Patients | Nodules | Malignant | Epochs |
 |---|---|---|---|---|
-| LUNA25 5% | 106 | 281–330 | 12–31 | 268 |
-| LUNA25 10% | 212 | 598–638 | 36–59 | 190 |
-| LUNA25 25% | 530 | 1510–1615 | 145–158 | 120 |
-| LUNA25 50% | 1060 | 3015–3104 | 270–279 | 85 |
+| LUNA25 5% | 106 | 281–372 | 12–42 | 268 |
+| LUNA25 10% | 212 | 574–720 | 36–75 | 190 |
+| LUNA25 25% | 530 | 1503–1649 | 127–159 | 120 |
+| LUNA25 50% | 1060 | 3015–3201 | 264–312 | 85 |
 | LUNA25 100% | 2120 | 6163 | 555 | 60 |
 | Held-out NLST | 648 | 2617 | 745 | – |
+| LIDC-protocol subset | 356 | 1938 | 66 | – |
 | DLCS | 1613 | – | 144 patients | – |
 
-Ranges are over the three seeds. Malignant counts refer to nodules, except for DLCS (patients with cancer). DLCS, Duke Lung Cancer Screening; NLST, National Lung Screening Trial
+Ranges are over the ten subsets. Malignant counts refer to nodules, except for DLCS (patients with cancer). DLCS, Duke Lung Cancer Screening; NLST, National Lung Screening Trial
 
-**Table 2** Area under the curve by arm and number of target patients
+**Table 2** Mean single-run AUC by arm and number of target patients
 
-| Arm | Patients | Held-out NLST AUC (95% CI) | Single-run AUC | DLCS AUC (95% CI) |
-|---|---|---|---|---|
-| Scratch | 106 | 0.848 (0.824–0.871) | 0.767 ± 0.049 | 0.720 (0.671–0.765) |
-|  | 212 | 0.892 (0.870–0.913) | 0.845 ± 0.046 | 0.777 (0.733–0.818) |
-|  | 530 | 0.926 (0.910–0.941) | 0.910 ± 0.009 | 0.796 (0.752–0.837) |
-|  | 1060 | 0.931 (0.914–0.946) | 0.922 ± 0.005 | 0.794 (0.749–0.835) |
-|  | 2120 | 0.932 (0.917–0.946) | 0.927 ± 0.004 | 0.787 (0.739–0.830) |
-| Head retraining | 106 | 0.902 (0.880–0.921)^a^ | 0.882 ± 0.017 | 0.766 (0.717–0.812)^a^ |
-|  | 212 | 0.885 (0.861–0.907) | 0.865 ± 0.009 | 0.776 (0.726–0.821) |
-|  | 530 | 0.907 (0.885–0.926)^a^ | 0.897 ± 0.010 | 0.776 (0.728–0.820) |
-|  | 1060 | 0.908 (0.887–0.927)^a^ | 0.900 ± 0.010 | 0.777 (0.731–0.821) |
-|  | 2120 | 0.907 (0.886–0.926)^a^ | 0.900 ± 0.003 | 0.774 (0.727–0.818) |
-| Last-block fine-tuning | 106 | 0.909 (0.890–0.926)^a^ | 0.877 ± 0.027 | 0.766 (0.714–0.813)^a^ |
-|  | 212 | 0.914 (0.894–0.932)^a^ | 0.887 ± 0.012 | 0.779 (0.734–0.822) |
-|  | 530 | 0.925 (0.907–0.942) | 0.915 ± 0.011 | 0.777 (0.729–0.820)^a^ |
-|  | 1060 | 0.926 (0.907–0.942) | 0.918 ± 0.011 | 0.781 (0.733–0.824) |
-|  | 2120 | 0.926 (0.907–0.942) | 0.920 ± 0.006 | 0.773 (0.726–0.819) |
-| Full fine-tuning | 106 | 0.904 (0.885–0.922)^a^ | 0.869 ± 0.020 | 0.756 (0.704–0.803)^a^ |
-|  | 212 | 0.910 (0.889–0.929)^a^ | 0.890 ± 0.010 | 0.773 (0.725–0.816) |
-|  | 530 | 0.930 (0.913–0.945) | 0.915 ± 0.011 | 0.787 (0.742–0.829) |
-|  | 1060 | 0.928 (0.911–0.944) | 0.919 ± 0.010 | 0.791 (0.747–0.832) |
-|  | 2120 | 0.929 (0.913–0.945) | 0.924 ± 0.008 | 0.780 (0.734–0.825) |
-| FMCIB probe | 106 | 0.836 (0.809–0.862) | 0.816 ± 0.036 | 0.746 (0.698–0.790) |
-|  | 212 | 0.854 (0.829–0.877)^a^ | 0.827 ± 0.021 | 0.768 (0.722–0.810) |
-|  | 530 | 0.859 (0.833–0.883)^a^ | 0.848 ± 0.003 | 0.785 (0.740–0.826) |
-|  | 1060 | 0.866 (0.842–0.888)^a^ | 0.861 ± 0.003 | 0.788 (0.743–0.830) |
-|  | 2120 | 0.863 (0.839–0.886)^a^ | 0.863 ± 0.000 | 0.785 (0.740–0.827) |
+| Arm | Patients | Held-out NLST AUC (95% CI) | SD | LIDC-protocol subset AUC (95% CI) | DLCS AUC (95% CI) |
+|---|---|---|---|---|---|
+| Zero-shot LIDC | 0 | 0.863 (0.838–0.887) | 0.003 | 0.952 (0.909–0.983) | 0.762 (0.715–0.807) |
+| Scratch | 106 | 0.793 (0.759–0.826)^b^ | 0.045 | 0.854 (0.794–0.904)^b^ | 0.719 (0.680–0.758)^b^ |
+|  | 212 | 0.848 (0.815–0.877) | 0.041 | 0.901 (0.861–0.936)^b^ | 0.751 (0.712–0.791) |
+|  | 530 | 0.903 (0.883–0.921)^b^ | 0.013 | 0.942 (0.914–0.965) | 0.781 (0.738–0.821) |
+|  | 1060 | 0.920 (0.902–0.935)^b^ | 0.010 | 0.951 (0.925–0.973) | 0.786 (0.741–0.826) |
+|  | 2120 | 0.927 (0.912–0.942)^b^ | 0.004 | 0.955 (0.928–0.976) | 0.788 (0.741–0.831)^b^ |
+| Head retraining | 106 | 0.853 (0.807–0.889)^a^ | 0.059 | 0.928 (0.878–0.967)^a,b^ | 0.759 (0.714–0.802)^a^ |
+|  | 212 | 0.868 (0.845–0.889) | 0.014 | 0.945 (0.909–0.975)^a^ | 0.765 (0.721–0.807) |
+|  | 530 | 0.884 (0.859–0.906)^a,b^ | 0.016 | 0.955 (0.921–0.983) | 0.769 (0.723–0.812) |
+|  | 1060 | 0.894 (0.872–0.914)^a,b^ | 0.008 | 0.958 (0.924–0.984) | 0.773 (0.727–0.814) |
+|  | 2120 | 0.900 (0.879–0.920)^a,b^ | 0.003 | 0.961 (0.929–0.986) | 0.772 (0.726–0.815) |
+| Last-block fine-tuning | 106 | 0.871 (0.846–0.893)^a^ | 0.024 | 0.932 (0.897–0.963)^a^ | 0.758 (0.714–0.801)^a^ |
+|  | 212 | 0.881 (0.859–0.902)^a^ | 0.017 | 0.940 (0.908–0.967)^a^ | 0.763 (0.717–0.805) |
+|  | 530 | 0.906 (0.886–0.924)^b^ | 0.012 | 0.955 (0.926–0.978)^a^ | 0.770 (0.723–0.812) |
+|  | 1060 | 0.918 (0.899–0.935)^b^ | 0.009 | 0.960 (0.934–0.981)^a^ | 0.775 (0.728–0.818) |
+|  | 2120 | 0.920 (0.902–0.937)^b^ | 0.004 | 0.962 (0.937–0.981) | 0.773 (0.726–0.816)^a^ |
+| Full fine-tuning | 106 | 0.867 (0.843–0.889)^a^ | 0.024 | 0.918 (0.880–0.951)^a,b^ | 0.752 (0.707–0.793)^a^ |
+|  | 212 | 0.883 (0.863–0.903)^a,b^ | 0.015 | 0.934 (0.904–0.961)^a^ | 0.761 (0.717–0.802) |
+|  | 530 | 0.911 (0.893–0.928)^a,b^ | 0.009 | 0.949 (0.922–0.972) | 0.777 (0.731–0.819) |
+|  | 1060 | 0.920 (0.902–0.936)^b^ | 0.009 | 0.956 (0.933–0.976) | 0.781 (0.736–0.823) |
+|  | 2120 | 0.924 (0.906–0.940)^b^ | 0.005 | 0.960 (0.937–0.978) | 0.778 (0.732–0.821) |
+| FMCIB probe | 106 | 0.827 (0.800–0.854)^a,b^ | 0.023 | 0.895 (0.842–0.934)^b^ | 0.745 (0.700–0.789) |
+|  | 212 | 0.835 (0.808–0.859)^b^ | 0.020 | 0.902 (0.856–0.940)^b^ | 0.760 (0.717–0.801) |
+|  | 530 | 0.854 (0.830–0.878)^a^ | 0.008 | 0.925 (0.885–0.958) | 0.777 (0.733–0.817) |
+|  | 1060 | 0.860 (0.835–0.882)^a^ | 0.008 | 0.928 (0.886–0.961)^a^ | 0.783 (0.738–0.824) |
+|  | 2120 | 0.863 (0.839–0.886)^a^ | 0.000 | 0.932 (0.888–0.966)^a^ | 0.785 (0.740–0.827) |
+| Size only | any | 0.719 (0.686–0.751) | – | 0.823 (0.764–0.872) | 0.719 (0.668–0.767) |
 
-AUCs are for the scores averaged over three seeds, with patient-bootstrap 95% confidence intervals. Single-run values are mean ± standard deviation of the three single-run AUCs. Held-out NLST is at the nodule level and DLCS at the patient level (maximum nodule score). Zero-shot LIDC: source model without target training (held-out NLST 0.869; DLCS 0.765). Size only: 0.719 and 0.719. ^a^ Differs from scratch at the same size (95% CI of the paired difference excludes 0). AUC, area under the receiver operating characteristic curve; DLCS, Duke Lung Cancer Screening; FMCIB, foundation model for cancer imaging biomarkers
+Values are the mean AUC of ten single runs with two-level bootstrap 95% confidence intervals; SD is the standard deviation across runs on held-out NLST. Held-out NLST and the LIDC-protocol subset are at the nodule level; DLCS is at the patient level (maximum nodule score). The zero-shot model is the source model without target training. Size only has the same AUC at every size. ^a^ Differs from scratch at the same size; ^b^ differs from the zero-shot model (95% CI of the paired difference excludes 0). AUC, area under the receiver operating characteristic curve; DLCS, Duke Lung Cancer Screening; FMCIB, foundation model for cancer imaging biomarkers; NLST, National Lung Screening Trial
+
+**Table 3** Sensitivity analysis without the output-layer initialization of Amendment A1 (held-out NLST)
+
+| Arm | Output layer | 106 patients | 212 patients |
+|---|---|---|---|
+| Head retraining | A1 | 0.853 (0.807–0.889)^a^; 0.69 to 0.90 | 0.868 (0.845–0.889); 0.85 to 0.90 |
+|  | Random | 0.808 (0.703–0.878); 0.41 to 0.90 | 0.830 (0.746–0.883); 0.50 to 0.89 |
+| Last-block fine-tuning | A1 | 0.871 (0.846–0.893)^a^; 0.82 to 0.90 | 0.881 (0.859–0.902)^a^; 0.85 to 0.90 |
+|  | Random | 0.813 (0.705–0.882); 0.40 to 0.90 | 0.878 (0.855–0.900)^a^; 0.83 to 0.90 |
+| Full fine-tuning | A1 | 0.867 (0.843–0.889)^a^; 0.82 to 0.89 | 0.883 (0.863–0.903)^a^; 0.86 to 0.90 |
+|  | Random | 0.849 (0.818–0.876)^a^; 0.79 to 0.89 | 0.879 (0.857–0.900)^a^; 0.85 to 0.90 |
+| Scratch | Random | 0.793 (0.759–0.826); 0.71 to 0.85 | 0.848 (0.815–0.877); 0.78 to 0.90 |
+
+A1, binary layer initialized at the source decision; random, randomly initialized binary layer with a sign check on training data. Values are mean single-run AUC (95% CI) and the range over ten runs. ^a^ Differs from scratch at the same size (95% CI of the paired difference excludes 0). AUC, area under the receiver operating characteristic curve
 
 <!--FIGURES-->
 
-**Fig. 1** Study design. A compact three-dimensional CNN pretrained on LIDC-IDRI radiologist ratings was adapted to nested patient subsets of LUNA25 with three transfer strategies and compared with training from scratch and three reference models. All models were tested on held-out NLST patients not in LUNA25 and on the external DLCS dataset
+**Fig. 1** Study design. A compact three-dimensional CNN pretrained on LIDC-IDRI radiologist ratings was adapted to ten random patient subsets of LUNA25 at each of five sizes with three transfer strategies. It was compared with training from scratch, with the unchanged (zero-shot) model, and with two other reference models. All models were tested on held-out NLST patients not in LUNA25, on its LIDC-protocol subset, and on the external DLCS dataset
 
-**Fig. 2** Area under the curve (AUC) against the number of LUNA25 training patients on (a) held-out NLST, nodule level, and (b) external DLCS, patient level. Points are the AUCs of scores averaged over three seeds; bars are patient-bootstrap 95% confidence intervals. Horizontal lines show the zero-shot LIDC model and the size-only model trained on all patients. Points are slightly offset horizontally for readability
+**Fig. 2** Mean single-run area under the curve (AUC) against the number of LUNA25 training patients on (a) held-out NLST, nodule level, (b) the LIDC-protocol subset of held-out NLST, and (c) external DLCS, patient level. Bars are two-level bootstrap 95% confidence intervals. The horizontal line and gray band show the zero-shot LIDC model and its 95% confidence interval. Points are slightly offset horizontally for readability
 
-**Fig. 3** (a) Paired AUC difference between each transfer arm and scratch at the same number of patients on held-out NLST, with patient-bootstrap 95% confidence intervals; the gray band marks ±0.02. (b) Standard deviation of single-run AUCs across the three seeds on held-out NLST
+**Fig. 3** Paired AUC differences with two-level bootstrap 95% confidence intervals. (a) Transfer arms minus scratch on held-out NLST. (b) Fine-tuned arms and scratch minus the zero-shot model on held-out NLST. (c) The same as (b) on external DLCS. The dashed line marks no difference
+
+**Fig. 4** Single-run AUCs on held-out NLST with 106 (a) and 212 (b) LUNA25 training patients. Each marker is one of ten runs; horizontal bars mark the mean. Arms marked "random" used a randomly initialized output layer. The dashed line marks the zero-shot LIDC model
