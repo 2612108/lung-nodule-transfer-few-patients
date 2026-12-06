@@ -14,7 +14,7 @@ DOIS = {
  'nlstds': '10.7937/TCIA.HMQ8-J677', 'dlcs': '10.1148/ryai.240248', 'dlcsds': '10.5281/zenodo.13799069',
  'he16': '10.1109/CVPR.2016.90', 'efron': '10.1201/9780429246593', 'geirhos': '10.1038/s42256-020-00257-z',
  'varo': '10.1038/s41746-022-00592-y', 'claim': '10.1148/ryai.240300', 'loshchilov': '10.48550/arXiv.1711.05101',
- 'bmel_tan': '10.1007/s13534-025-00474-8', 'bmel_chen': '10.1007/s13534-025-00490-8', 'bmel_liu': '10.1007/s13534-024-00399-8',
+ 'bmel_tan': '10.1007/s13534-025-00474-8', 'bmel_alter': '10.1007/s13534-023-00307-6', 'bmel_chen': '10.1007/s13534-025-00490-8', 'bmel_liu': '10.1007/s13534-024-00399-8',
  'bmel_xiao': '10.1007/s13534-024-00387-y', 'bmel_mert': '10.1007/s13534-022-00251-x', 'bmel_choi': '10.1007/s13534-024-00424-w',
 }
 C = json.load(open('refs_cache.json')) if os.path.exists('refs_cache.json') else {}
@@ -58,5 +58,11 @@ def clean(x):
         x = x.replace(j, j.replace('..', '.').replace('.', '').replace('npj', 'NPJ').replace('Radiology: Artificial Intelligence', 'Radiol Artif Intell') + '.')
     return x
 R = {k: clean(fmt(C[d], d)) for k, d in DOIS.items()}
+# manual overrides: published conference versions (no DOI) and volume year (review r2)
+R['raghu'] = "Raghu M, Zhang C, Kleinberg J, Bengio S. Transfusion: understanding transfer learning for medical imaging. In: Advances in Neural Information Processing Systems 32 (NeurIPS 2019). 2019. p. 3347-57. https://doi.org/10.48550/arXiv.1902.07208"
+R['kumar'] = "Kumar A, Raghunathan A, Jones R, Ma T, Liang P. Fine-tuning can distort pretrained features and underperform out-of-distribution. In: International Conference on Learning Representations (ICLR 2022). 2022. https://doi.org/10.48550/arXiv.2202.10054"
+R['loshchilov'] = "Loshchilov I, Hutter F. Decoupled weight decay regularization. In: International Conference on Learning Representations (ICLR 2019). 2019. https://doi.org/10.48550/arXiv.1711.05101"
+R['bmel_mert'] = R['bmel_mert'].replace("2022;13:", "2023;13:")
+R['bmel_alter'] = R['bmel_alter'].replace("2023;14:", "2024;14:")
 json.dump(R, open('refs.json', 'w'), indent=1)
 for k, v in R.items(): print(k, '|', v[:170])
