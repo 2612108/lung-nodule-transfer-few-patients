@@ -40,3 +40,10 @@ cosine schedule with 5 warm-up epochs; flips/rot90/±4-voxel jitter augmentation
 - Secondary: DLCS AUC; head vs last-block vs full; FMCIB probe; size-only baseline.
 - Negative results are reported. Distinct from: CIBM/ICISN paper (zero-shot LIDC→LUNA25, no target training) and bài 8 R5
   (rule-out thresholds); no reuse of their analyses.
+
+## Amendment A1 (06/12/2026, after smoke tests only, before any main run)
+Smoke tests (5% subset, seed 0, 40 epochs; logs/smoke_runs.jsonl) showed that a randomly initialized binary head on the
+LIDC 3-class logits could converge to an inverted solution (held-out NLST AUC 0.36 with full fine-tuning, while the
+zero-shot LIDC model gives 0.87). For all transfer arms the binary head is therefore initialized at the zero-shot
+decision (malignant logit minus the mean of the benign and indeterminate logits); scratch keeps a random head. The
+zero-shot LIDC model (no target training) is added as a reference arm. No other change.

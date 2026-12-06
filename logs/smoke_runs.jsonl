@@ -1,0 +1,6 @@
+{"arm": "full", "frac": 0.05, "seed": 0, "epochs": 3, "n_patients_nodules": 281, "n_pos": 27, "nlst_auc": 0.1451435495898583, "time_s": 63}
+{"arm": "full", "frac": 0.05, "seed": 0, "epochs": 40, "n_patients_nodules": 281, "n_pos": 27, "nlst_auc": 0.36075116159008774, "time_s": 11}
+{"arm": "scratch", "frac": 0.05, "seed": 0, "epochs": 40, "n_patients_nodules": 281, "n_pos": 27, "nlst_auc": 0.7307176045431079, "time_s": 11}
+{"arm": "full", "frac": 0.05, "seed": 0, "epochs": 40, "n_patients_nodules": 281, "n_pos": 27, "nlst_auc": 0.8974287271267136, "time_s": 11}
+{"arm": "head", "frac": 0.05, "seed": 0, "epochs": 40, "n_patients_nodules": 281, "n_pos": 27, "nlst_auc": 0.8802909711466759, "time_s": 6}
+{"arm": "full", "frac": 0.05, "seed": 0, "epochs": 1, "n_patients_nodules": 281, "n_pos": 27, "nlst_auc": 0.8618919577812196, "time_s": 4}
