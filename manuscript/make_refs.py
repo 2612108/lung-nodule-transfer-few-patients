@@ -15,7 +15,7 @@ DOIS = {
  'he16': '10.1109/CVPR.2016.90', 'efron': '10.1201/9780429246593', 'geirhos': '10.1038/s42256-020-00257-z',
  'varo': '10.1038/s41746-022-00592-y', 'claim': '10.1148/ryai.240300', 'loshchilov': '10.48550/arXiv.1711.05101',
  'bmel_tan': '10.1007/s13534-025-00474-8', 'bmel_alter': '10.1007/s13534-023-00307-6', 'bmel_chen': '10.1007/s13534-025-00490-8', 'bmel_liu': '10.1007/s13534-024-00399-8',
- 'bmel_xiao': '10.1007/s13534-024-00387-y', 'bmel_mert': '10.1007/s13534-022-00251-x', 'bmel_choi': '10.1007/s13534-024-00424-w',
+ 'bmel_xiao': '10.1007/s13534-024-00387-y', 'brock': '10.1056/NEJMoa1214726', 'bmel_mert': '10.1007/s13534-022-00251-x', 'bmel_choi': '10.1007/s13534-024-00424-w',
 }
 C = json.load(open('refs_cache.json')) if os.path.exists('refs_cache.json') else {}
 for k, d in DOIS.items():

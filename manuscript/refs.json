@@ -41,6 +41,7 @@
  "bmel_chen": "Chen H, Liu Y, Liu C, Wang Q, Wang R. Lung nodule synthesis guided by customized multi-confidence masks. Biomed Eng Lett. 2025;15:917-927. https://doi.org/10.1007/s13534-025-00490-8",
  "bmel_liu": "Liu J, Jiao G. Cross-domain additive learning of new knowledge rather than replacement. Biomed Eng Lett. 2024;14:1137-1146. https://doi.org/10.1007/s13534-024-00399-8",
  "bmel_xiao": "Xiao Z, Sun H, Liu F. Semi-supervised CT image segmentation via contrastive learning based on entropy constraints. Biomed Eng Lett. 2024;14:1023-1035. https://doi.org/10.1007/s13534-024-00387-y",
+ "brock": "McWilliams A, Tammemagi MC, Mayo JR, Roberts H, Liu G, Soghrati K, et al. Probability of Cancer in Pulmonary Nodules Detected on First Screening CT. N Engl J Med. 2013;369:910-919. https://doi.org/10.1056/NEJMoa1214726",
  "bmel_mert": "Mert A. Enhanced dataset synthesis using conditional generative adversarial networks. Biomed Eng Lett. 2023;13:41-48. https://doi.org/10.1007/s13534-022-00251-x",
  "bmel_choi": "Choi K. Self-supervised learning for CT image denoising and reconstruction: a review. Biomed Eng Lett. 2024;14:1207-1220. https://doi.org/10.1007/s13534-024-00424-w"
 }

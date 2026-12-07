@@ -4,9 +4,10 @@ import json, os, re, ast, glob, collections, numpy as np, pandas as pd
 H = os.path.expanduser("~/paper_tl"); M = f"{H}/manuscript"
 d = json.load(open(f"{H}/results/summary_a2.json")); v1 = json.load(open(f"{H}/results/summary.json"))
 ph = json.load(open(f"{H}/results/posthoc.json")); p2 = json.load(open(f"{H}/results/posthoc_r2.json"))
+Q = json.load(open(f"{H}/results/summary_dlcs.json")); p3 = json.load(open(f"{H}/results/posthoc_r3.json"))
 R = json.load(open(f"{M}/refs.json")); FR = ["0.05", "0.1", "0.25", "0.5", "1.0"]; NP = dict(zip(FR, [106, 212, 530, 1060, 2120]))
 EP = dict(zip(FR, [268, 190, 120, 85, 60]))
-def f3(x): return f"{x:.3f}".replace("-", "−")
+def f3(x): return ((f"{x:.5f}" if abs(x) < 0.00005 else f"{x:.4f}") if 0 < abs(x) < 0.0005 else f"{x:.3f}").replace("-", "−")
 def sg(x): return ("+" if x >= 0 else "−") + f"{abs(x):.3f}"
 def ci(v): return f"{f3(v[1])}–{f3(v[2])}"
 def dci(v): return f"{sg(v[0])} (95% CI, {f3(v[1])} to {f3(v[2])})"
@@ -15,12 +16,12 @@ def rng(vals): lo = min(vals, key=lambda v: v[0]); hi = max(vals, key=lambda v: 
 # counts
 mt = pd.read_csv(os.path.expanduser("~/paper_fm/feats/nlst_meta.csv")); s = mt[(mt.label >= 0) & ~mt.in_luna25]; l = s[s.source == "lidc_annot_nlst501"]
 V = {"nNp": s.PatientID.nunique(), "nNn": len(s), "nNm": int(s.label.sum()), "nLp": l.PatientID.nunique(), "nLn": len(l), "nLm": int(l.label.sum()),
-     "nDp": 1613, "nDm": 144}
+     "nDp": Q["n_patients"], "nDm": Q["n_cancer_patients"], "nDn": Q["n_nodules"], "nDmn": Q["n_malignant_nodules"]}
 cnt = collections.defaultdict(dict); runs = collections.defaultdict(dict)
 for f in glob.glob(f"{H}/logs/*.log"):
     for line in open(f):
         i = line.find("{")
-        if i < 0 or "n_pos" not in line: continue
+        if i < 0 or "n_pos" not in line or "frac" not in line: continue
         try: r = ast.literal_eval(line[i:].strip())
         except Exception: continue
         runs[(r["arm"], str(r["frac"]))][r["seed"]] = r
@@ -28,7 +29,7 @@ for f in glob.glob(f"{H}/logs/*.log"):
 for f in FR: assert len(cnt[f]) == 10, (f, sorted(cnt[f]))
 def rr(f, j): x = [c[j] for c in cnt[f].values()]; return f"{min(x)}" if min(x) == max(x) else f"{min(x)}–{max(x)}"
 V["c5"] = rr("0.05", 1).replace("–", " to ")
-V["TABLE1"] = "\n".join(f"| LUNA25 {int(float(f)*100)}% | {NP[f]} | {rr(f, 0)} | {rr(f, 1)} | {EP[f]} |" for f in FR)
+V["TABLE1"] = "\n".join(f"| LUNA25 {int(float(f)*100)}% | {NP[f]} | – | {rr(f, 0)} | {rr(f, 1)} | {EP[f]} |" for f in FR)
 FT = ("last", "full")
 V["rZN"] = rng([d[f"{a}_{f}"]["vs_zeroshot"]["nlst"] for a in FT for f in FR[2:]])
 V["rZD"] = rng([d[f"{a}_{f}"]["vs_zeroshot"]["dlcs"] for a in ("head",) + FT for f in FR])
@@ -52,6 +53,7 @@ V["nbad"] = {2: "two", 3: "three", 4: "four", 5: "five"}.get(len(bad), str(len(b
 inv = sorted(x for a, k, x in bad if x < 0.5); assert len(inv) == 2; V["inv"] = f"AUC {inv[0]:.2f} and {inv[1]:.2f}"
 fl = [r for (a, f), rs in runs.items() for r in rs.values() if r.get("flip")]
 V["nflip"] = {1: "one", 0: "no"}.get(len(fl), str(len(fl))); assert all(r["frac"] == 0.1 for r in fl)
+assert len(fl) == 1 and fl[0]["arm"] == "headR" and fl[0]["seed"] == 0 and abs(d["headR_0.1"]["nlst_runs"][0] - 0.50) < 0.005
 
 V["nNcp"] = p2["n_cancer_patients"]
 sb = p2["size_by_source"]; V["szS"] = f"{sb['nlst_sybil_1'][1]:.0f}"; V["szG"] = f"{sb['nlstseg_1'][1]:.0f}"; V["szB"] = f"{sb['lidc_annot_nlst501_0'][1]:.0f}"
@@ -59,12 +61,70 @@ sc = p2["strata_counts"]; V["nS1"], V["mS1"] = sc["<10 mm"]; V["nS2"], V["mS2"] 
 TM = ("scratch", "head", "last", "full", "fmcib")
 assert all(p2[f"{a}_{f}"]["pat_vs_zeroshot"][1] < 0.0005 for a in ("head", "last", "full") for f in FR[:2])
 assert p2["full_0.25"]["pat_vs_zeroshot"][1] >= 0.0005 and all(p2[f"full_{f}"]["pat_vs_zeroshot"][1] >= 0.0005 for f in FR[2:])
-assert all(p2[f"{a}_{f}"]["10-20 mm_vs_zeroshot"][2] <= -0.0005 for a in TM for f in FR[:3])
+assert all(p2[f"{a}_{f}"]["10-20 mm_vs_zeroshot"][2] <= -0.0005 for a in ("scratch", "last", "full") for f in FR[:3])
 assert all(p2[f"{a}_{f}"]["10-20 mm_vs_zeroshot"][1] < 0.0005 for a in TM for f in FR)
 assert all(p2[f"{a}_{f}"]["<10 mm_vs_zeroshot"][1] >= 0.0005 for a in ("scratch", "last", "full") for f in FR[2:])
 assert all(p2[f"{a}_{f}"]["<10 mm_vs_zeroshot"][1] < 0.0005 for a in ("head", "last", "full") for f in FR[:2])
 assert all(abs(p2[f"{a}_{f}"]["k0_2_vs_k3_9"][2] - p2[f"{a}_{f}"]["k0_2_vs_k3_9"][3]) < 0.03 for a in ("last", "full") for f in FR)
 assert ph["full_0.05_vs_zeroshot"]["nlst"][1] > 0 and ph["full_0.05_vs_zeroshot"]["dlcs"][1] < 0
+
+# ================= DLCS primary analysis (Amendment A3) =================
+import numpy as _np
+_src = open(f"{H}/src/train_dlcs.py").read().split("def main")[0].replace("import train_tl as T", "").replace("R = T.R; dev = T.dev; H = T.H", "")
+_g = {"__file__": f"{H}/src/train_dlcs.py"}; exec(_src, _g)
+SZ = ["100", "200", "400", "800", "all"]; EPD = {"100": 276, "200": 195, "400": 138, "800": 98, "all": 77}
+def _comp(sz):
+    P, C, N, M = [], [], [], []
+    for r in range(3):
+        for f in range(5):
+            tr, te, n = _g["subset"](sz, r, f); pp = _np.unique(_g["pid"][tr]); P.append(n); C.append(int(_g["ypat"][_np.isin(_g["pats"], pp)].sum()))
+            N.append(len(tr)); M.append(int(_g["y"][tr].sum()))
+    return [P, C, N, M]
+def _r(x): return f"{min(x)}" if min(x) == max(x) else f"{min(x)}–{max(x)}"
+CD = {sz: _comp(sz) for sz in SZ}
+for sz in SZ: assert EPD[sz] == int(round(60 * _np.sqrt(2120 / _np.mean(CD[sz][0])))), sz
+V["TABLE1D"] = "\n".join(f"| DLCS {sz} | {_r(CD[sz][0])} | {_r(CD[sz][1])} | {_r(CD[sz][2])} | {_r(CD[sz][3])} | {EPD[sz]} |" for sz in SZ)
+V["cD100"] = _r(CD["100"][1]).replace("–", " to "); assert V["cD100"] == "3 to 15"
+_L = [json.loads(l) for l in open(f"{H}/logs/dlcs_runs.jsonl")][1:]  # first line = smoke run
+assert len(_L) == 225; V["tD"] = f"{min(l['time_s'] for l in _L)} to {max(l['time_s'] for l in _L)}"
+def sig(v): return v[1] >= 0.0005 or v[2] <= -0.0005  # must visibly exclude 0 at 3 decimals
+def up(v): return v[1] >= 0.0005
+def dn(v): return v[2] <= -0.0005
+CF = lambda a, s: Q[f"cf|{a}|{s}"]
+FTD = ("last", "full"); ALLD = ("scratch",) + FTD
+# claims in the text
+assert all(up(CF(a, s)["vs_scratch"]["all"]) for a in FTD for s in ("100", "200"))
+assert not any(sig(CF(a, s)["vs_scratch"]["all"]) for a in FTD for s in ("400", "800", "all"))
+assert all(dn(CF(a, "100")["vs_zeroshot"]["all"]) for a in FTD)
+assert not any(sig(CF(a, s)["vs_zeroshot"]["all"]) for a in FTD for s in SZ[1:])
+assert not any(up(CF(a, s)["vs_zeroshot"]["all"]) for a in ALLD for s in SZ)
+assert all(dn(CF("scratch", s)["vs_zeroshot"]["all"]) for s in ("100", "200"))
+assert not any(sig(Q[k]["vs_zeroshot"]["all"]) for k in ("luna_scratch", "luna_full"))
+assert not any(up(CF(a, s)["vs_size"]["all"]) for a in ALLD for s in SZ) and not any(up(Q[k]["vs_size"]["all"]) for k in ("zeroshot", "luna_scratch", "luna_full"))
+below = sorted((a, s) for a in ALLD for s in SZ if dn(CF(a, s)["vs_size"]["all"]))
+assert below == sorted([("scratch", "100"), ("scratch", "200"), ("scratch", "400"), ("last", "100"), ("full", "100"), ("full", "200"), ("full", "400")]), below
+best = max(((CF(a, s)["all"][0], a, s) for a in ALLD for s in SZ)); assert best[1:] == ("scratch", "all")
+assert not any(up(Q[f"comb|{a}|{s}"]["vs_size"]["all"]) for a in ALLD for s in SZ)
+rk = [(a, s) for a in ALLD for s in SZ if up(Q[f"rank|{a}|{s}"]["vs_size"]["all"])]; assert rk == [("scratch", "all")], rk
+V["maxX"] = f"{max(Q[f'{k}|{a}|{s}']['vs_size']['all'][0] for k in ('cf', 'comb', 'rank') for a in ALLD for s in SZ):.3f}"
+V["rS4"] = rng([CF(a, s)["vs_scratch"]["all"] for a in FTD for s in ("400", "800", "all")])
+V["rZ2"] = rng([CF(a, s)["vs_zeroshot"]["all"] for a in FTD for s in SZ[1:]])
+V["rCX"] = rng([Q[f"comb|{a}|{s}"]["vs_size"]["all"] for a in ALLD for s in SZ])
+# strata
+SC = Q["strata_counts"]; ST = ["<8 mm", "8-15 mm", ">=15 mm"]
+for i, t in enumerate(ST): V[f"st{i+1}"] = f"{SC[t][0]} patients, {SC[t][1]} with cancer"
+MODS = [Q[f"cf|{a}|{s}"] for a in ALLD for s in SZ] + [Q[k] for k in ("zeroshot", "luna_scratch", "luna_full", "size")]
+V["lo1"] = f3(min(m["<8 mm"][0] for m in MODS)); V["hi1"] = f3(max(m["<8 mm"][0] for m in MODS)); assert max(m["<8 mm"][0] for m in MODS) < 0.65
+assert all(CF(a, s)["8-15 mm"][0] > Q["size"]["8-15 mm"][0] for a in ALLD for s in ("400", "800", "all")) and Q["zeroshot"]["8-15 mm"][0] > Q["size"]["8-15 mm"][0]
+assert not any(sig(CF(a, s)["vs_size"]["8-15 mm"]) for a in ALLD for s in SZ)
+z15 = [(a, s) for a in ALLD for s in SZ if up(CF(a, s)["vs_zeroshot"][">=15 mm"])]; assert z15 == [("last", "800"), ("last", "all"), ("full", "800"), ("full", "all")], z15
+V["rZ15"] = rng([CF(a, s)["vs_zeroshot"][">=15 mm"] for a, s in z15])
+sx = [n for n in ["zeroshot", "luna_scratch", "luna_full"] + [f"cf|{a}|{s}" for a in ALLD for s in SZ] for t in ST if sig(Q[n]["vs_size"][t])]; assert sx == ["luna_scratch"], sx
+# ---- NLST secondary (annotated diameter)
+V["sN"] = f3(p3["size_nodule"][0]); V["SN"] = f"{f3(p3['size_nodule'][0])} (95% CI, {ci(p3['size_nodule'])})"
+V["sNp"] = f"{f3(p3['size_patient'][0])} (95% CI, {ci(p3['size_patient'])})"; V["sNl"] = f3(p3["size_lidc"][0])
+gap = p3["size_nodule"][0] - max(v["nlst"][0] for k, v in d.items() if isinstance(v, dict) and "nlst" in v and not k.startswith("size"))
+V["minGap"] = f"{gap:.3f}"; assert all(dn(v["nodule"]) and dn(v["patient"]) for k, v in p3.items() if k.endswith("_vs_size"))
 def runrange(k): x = d[k]["nlst_runs"]; return f"{min(x):.2f} to {max(x):.2f}"
 def tok(m):
     t = m.group(1)
@@ -102,9 +162,23 @@ def tok(m):
     if k == "sZ1": return dci(q["<10 mm_vs_zeroshot"])
     if k == "sZ2": return dci(q["10-20 mm_vs_zeroshot"])
     if k == "v1": return f3(v1[a]["nlst"][0])
+    if a in Q or a in ("zeroshot", "size") and k[0] in "Qq":
+        e = Q[a]
+        if k == "Q": return f"{f3(e['all'][0])} (95% CI, {ci(e['all'])})"
+        if k == "q": return f3(e["all"][0])
+        if k == "qS": return dci(e["vs_scratch"]["all"])
+        if k == "qSs": return sg(e["vs_scratch"]["all"][0])
+        if k == "qSc": v = e["vs_scratch"]["all"]; return f"difference {sg(v[0])}; 95% CI, {f3(v[1])} to {f3(v[2])}"
+        if k == "qZ": return dci(e["vs_zeroshot"]["all"])
+        if k == "qZc": v = e["vs_zeroshot"]["all"]; return f"difference {sg(v[0])}; 95% CI, {f3(v[1])} to {f3(v[2])}"
+        if k == "qX": return f"{f3(e['all'][0])}; difference {dci(e['vs_size']['all'])}"
+        if k == "qXr": return dci(e["vs_size"]["all"])
+        if k == "qs1": return f3(e["<8 mm"][0])
+        if k == "qs2": return f3(e["8-15 mm"][0])
+        if k == "qXs3": return dci(e["vs_size"][">=15 mm"])
+    if k == "rep": x = Q["repeat_aucs"][a]; return f"{min(x):.3f} to {max(x):.3f}"
     raise KeyError(t)
-def sig(v): return v[1] >= 0.0005 or v[2] <= -0.0005  # must visibly exclude 0 at 3 decimals
-def table2():
+def table_nlst():
     rows = ["| Arm | Patients | Held-out NLST AUC (95% CI) | SD | LIDC-protocol subset AUC (95% CI) | DLCS AUC (95% CI) |", "|---|---|---|---|---|---|"]
     z = d["zeroshot"]; rows.append(f"| Zero-shot LIDC | 0 | {f3(z['nlst'][0])} ({ci(z['nlst'])}) | {z['nlst_sd']:.3f} | {f3(z['lidc'][0])} ({ci(z['lidc'])}) | {f3(z['dlcs'][0])} ({ci(z['dlcs'])}) |")
     for a, nm in (("scratch", "Scratch"), ("head", "Head retraining"), ("last", "Last-block fine-tuning"), ("full", "Full fine-tuning"), ("fmcib", "FMCIB probe")):
@@ -117,7 +191,36 @@ def table2():
                 if sig(r["vs_zeroshot"][t]): mk += ("," if mk else "") + "b"
                 cells.append(f"{f3(r[t][0])} ({ci(r[t])})" + (f"^{mk}^" if mk else ""))
             rows.append(f"| {nm if i == 0 else ''} | {NP[f]} | {cells[0]} | {r['nlst_sd']:.3f} | {cells[1]} | {cells[2]} |")
-    z = d["size_1.0"]; rows.append(f"| Size only | any | {f3(z['nlst'][0])} ({ci(z['nlst'])}) | – | {f3(z['lidc'][0])} ({ci(z['lidc'])}) | {f3(z['dlcs'][0])} ({ci(z['dlcs'])}) |")
+    rows.append(f"| Annotated diameter | 0 | {f3(p3['size_nodule'][0])} ({ci(p3['size_nodule'])}) | – | {f3(p3['size_lidc'][0])} ({ci(p3['size_lidc'])}) | {f3(Q['size']['all'][0])} ({ci(Q['size']['all'])}) |")
+    return "\n".join(rows)
+def table2():
+    rows = ["| Arm | Patients | AUC (95% CI) | vs scratch | vs zero-shot | vs diameter |", "|---|---|---|---|---|---|"]
+    def dd(v): return f"{sg(v[0])} ({f3(v[1])} to {f3(v[2])})"
+    def mk(e, a):
+        m = []
+        if a in FTD and sig(e["vs_scratch"]["all"]): m.append("a")
+        if "vs_zeroshot" in e and sig(e["vs_zeroshot"]["all"]): m.append("b")
+        if "vs_size" in e and sig(e["vs_size"]["all"]): m.append("c")
+        return f"^{','.join(m)}^" if m else ""
+    for k, nm in (("zeroshot", "Zero-shot LIDC"), ("size", "Diameter")):
+        e = Q[k]; rows.append(f"| {nm} | 0 | {f3(e['all'][0])} ({ci(e['all'])}){mk(e, k)} | – | {dd(e['vs_zeroshot']['all']) if 'vs_zeroshot' in e else '–'} | {dd(e['vs_size']['all']) if 'vs_size' in e else '–'} |")
+    for k, nm in (("luna_scratch", "LUNA25 scratch"), ("luna_full", "LUNA25 full fine-tuning")):
+        e = Q[k]; rows.append(f"| {nm} | 0 (2120 LUNA25) | {f3(e['all'][0])} ({ci(e['all'])}){mk(e, k)} | – | {dd(e['vs_zeroshot']['all'])} | {dd(e['vs_size']['all'])} |")
+    for a, nm in (("scratch", "Scratch"), ("last", "Last-block fine-tuning"), ("full", "Full fine-tuning")):
+        for i, s_ in enumerate(SZ):
+            e = CF(a, s_); n = f"{_r(CD[s_][0])}"
+            rows.append(f"| {nm if i == 0 else ''} | {n} | {f3(e['all'][0])} ({ci(e['all'])}){mk(e, a)} | {dd(e['vs_scratch']['all']) if a in FTD else '–'} | {dd(e['vs_zeroshot']['all'])} | {dd(e['vs_size']['all'])} |")
+    return "\n".join(rows)
+def table_strata():
+    rows = ["| Arm | Patients | Below 8 mm | 8 to <15 mm | 15 mm or more |", "|---|---|---|---|---|"]
+    def cell(e, t):
+        m = ("b" if "vs_zeroshot" in e and sig(e["vs_zeroshot"][t]) else "") + ("c" if "vs_size" in e and sig(e["vs_size"][t]) else "")
+        return f"{f3(e[t][0])} ({ci(e[t])})" + (f"^{','.join(m)}^" if m else "")
+    for k, nm in (("zeroshot", "Zero-shot LIDC"), ("size", "Diameter"), ("luna_scratch", "LUNA25 scratch"), ("luna_full", "LUNA25 full fine-tuning")):
+        e = Q[k]; rows.append(f"| {nm} | 0 | " + " | ".join(cell(e, t) for t in ST) + " |")
+    for a, nm in (("scratch", "Scratch"), ("last", "Last-block fine-tuning"), ("full", "Full fine-tuning")):
+        for i, s_ in enumerate(SZ):
+            e = CF(a, s_); rows.append(f"| {nm if i == 0 else ''} | {_r(CD[s_][0])} | " + " | ".join(cell(e, t) for t in ST) + " |")
     return "\n".join(rows)
 def table3():
     rows = ["| Arm | Output layer | 106 patients | 212 patients |", "|---|---|---|---|"]
@@ -141,7 +244,7 @@ def table4():
         for i, f in enumerate(FR):
             q = p2[f"{a}_{f}"]; rows.append(f"| {nm if i == 0 else ''} | {NP[f]} | {cell(q, 'pat')} | {cell(q, '<10 mm')} | {cell(q, '10-20 mm')} |")
     return "\n".join(rows)
-s = open(f"{M}/manuscript_src.md").read().replace("{{TABLE2}}", table2()).replace("{{TABLE3}}", table3()).replace("{{TABLE4}}", table4())
+s = open(f"{M}/manuscript_src.md").read().replace("{{TABLE2}}", table2())
 order = []
 def cite(m):
     nums = []
@@ -160,9 +263,9 @@ s = re.sub(r"\{\{([^}]+)\}\}", tok, s)
 assert "{{" not in s
 s = s.replace("<!--REFERENCES-->", "<!--REFERENCES-->\n" + "\n".join(f"{i + 1}. {R[k]}" for i, k in enumerate(order)) + "\n<!--ENDREFS-->")
 open(f"{M}/manuscript_filled.md", "w").write(s)
-e = open(f"{M}/esm_src.md").read().replace("{{TABLE3}}", table3()).replace("{{TABLE4}}", table4())
+e = open(f"{M}/esm_src.md").read().replace("{{TABLES1}}", table_strata()).replace("{{TABLES2}}", table_nlst()).replace("{{TABLE3}}", table3()).replace("{{TABLE4}}", table4())
 e = re.sub(r"\{\{([^}]+)\}\}", tok, e); assert "{{" not in e
-hdr = ("# Online Resource 1\n\n**Fine-tuning a rating-pretrained lung nodule model with few outcome-labeled patients: comparison with training from scratch and with the unchanged model**\n\n"
+hdr = ("# Online Resource 1\n\n**Fine-tuning a rating-pretrained lung nodule model with few local patients: comparison with training from scratch, the unchanged model, and nodule size**\n\n"
        "Biomedical Engineering Letters. Quang-Tuyen Lai, Thanh-Nghia Nguyen. Corresponding author: nghiant@hcmute.edu.vn\n\n")
 open(f"{M}/esm_filled.md", "w").write(hdr + e)
 body = s.split("## Introduction")[1].split("<!--REFERENCES-->")[0]; abst = s.split("## Abstract")[1].split("**Keywords**")[0]

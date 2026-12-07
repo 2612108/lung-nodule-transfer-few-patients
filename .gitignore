@@ -10,3 +10,4 @@ __pycache__/
 journal/*.txt
 lit/bmel/
 manuscript/*_v1.*
+manuscript/*_v2.*

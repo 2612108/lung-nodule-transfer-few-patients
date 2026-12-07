@@ -1,7 +1,7 @@
 """Post hoc analyses requested by mock review r2 (06/12/2026), all on existing run scores (no new training):
 (1) held-out NLST at the patient level (max nodule score; patient positive if any malignant nodule) - robust to the same
 cancer being annotated by two projects on different series/examinations; (2) nodule-level AUC within diameter strata;
-(3) subsets k=0-2 (original) vs k=3-9 (added under A2). Two-level bootstrap (runs, then patients), 1000 replicates.
+(3) subsets k=0-2 (original) vs k=3-9 (added under A2). Two-level bootstrap (runs, then patients), 1000 replicates (patient level and strata; strata were 300 before 07/12/2026).
 Output results/posthoc_r2.json."""
 import json, numpy as np
 from multiprocessing import Pool
@@ -20,14 +20,14 @@ def one(key):
         ii = np.where(m)[0]; gi = inv[ii]
         # patient bootstrap restricted to the stratum: reuse BP via patient weights
         bs = []
-        for b in BP[:300]:
+        for b in BP:
             cnt = np.bincount(b, minlength=len(up)); w = cnt[gi]; keep = np.repeat(ii, w)
             bs.append(auc(yN[keep], sn[keep]))
         r[nm] = (auc(yN[ii], sn[ii]), np.array(bs))
     return key, r
 if __name__ == "__main__":
     keys = [k for k in RUNS if k[0] in ("zeroshot", "scratch", "head", "last", "full", "fmcib", "size")]
-    with Pool(6) as pool: R = dict(pool.map(one, keys, chunksize=4))
+    with Pool(20) as pool: R = dict(pool.map(one, keys, chunksize=4))
     out = {"n_patients": int(len(up)), "n_cancer_patients": int(yP.sum()),
            "strata_counts": {nm: [int(m.sum()), int(yN[m].sum())] for nm, m in STR.items()},
            "size_by_source": {f"{s_}_{l}": [float(np.percentile(diam[(src == s_) & (yN == l)], q)) for q in (25, 50, 75)]
@@ -46,7 +46,7 @@ if __name__ == "__main__":
     for a in ("zeroshot", "scratch", "head", "last", "full", "fmcib", "size"):
         for f in ((0,) if a == "zeroshot" else FR):
             e = {}
-            for t, nb in [("pat", NB)] + [(nm, 300) for nm in STR]:
+            for t, nb in [("pat", NB)] + [(nm, NB) for nm in STR]:
                 e[t] = summ(a, f, t, nb)[2]
                 if a != "zeroshot": e[f"{t}_vs_zeroshot"] = diff(a, f, "zeroshot", 0, t, nb)
                 if a not in ("zeroshot", "scratch"): e[f"{t}_vs_scratch"] = diff(a, f, "scratch", f, t, nb)
