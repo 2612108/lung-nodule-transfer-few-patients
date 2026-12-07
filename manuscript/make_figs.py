@@ -38,7 +38,7 @@ for ax, (t, lab) in zip(axs, PAN):
     ax.set_title(lab, loc="left", fontsize=8, fontweight="bold"); ax.grid(axis="y", lw=0.3, color="#ddd"); ax.spines[["top", "right"]].set_visible(False)
 axs[0].set_ylabel("Patient-level AUC (95% CI)")
 h, l = axs[0].get_legend_handles_labels(); fig.legend(h, l, loc="lower center", ncol=3, fontsize=6.8, frameon=False, bbox_to_anchor=(0.5, -0.02))
-fig.tight_layout(rect=(0, 0.14, 1, 1)); save(fig, 2)
+fig.tight_layout(rect=(0, 0.14, 1, 1)); save(fig, 4)
 # ---------- Fig 3: DLCS paired differences
 fig, axs = plt.subplots(1, 3, figsize=(7.2, 2.7), sharey=True)
 SETS = ((axs[0], "vs_scratch", ARMD[1:], "a  vs scratch"), (axs[1], "vs_zeroshot", ARMD, "b  vs zero-shot model"), (axs[2], "vs_size", ARMD, "c  vs diameter"))
@@ -52,7 +52,7 @@ for ax, cmp_, arms, lab in SETS:
     ax.grid(axis="y", lw=0.3, color="#ddd")
 axs[0].set_ylabel("Paired AUC difference (95% CI)")
 h, l = axs[1].get_legend_handles_labels(); fig.legend(h, l, loc="lower center", ncol=3, fontsize=6.8, frameon=False, bbox_to_anchor=(0.5, -0.01))
-fig.tight_layout(rect=(0, 0.1, 1, 1)); save(fig, 3)
+fig.tight_layout(rect=(0, 0.1, 1, 1)); save(fig, 5)
 # ---------- Fig 4: secondary LUNA25 curves on held-out NLST and LIDC subset, annotated diameter
 d = json.load(open(f"{H}/results/summary_a2.json")); p3 = json.load(open(f"{H}/results/posthoc_r3.json"))
 fig, axs = plt.subplots(1, 2, figsize=(7.2, 3.0))
@@ -70,7 +70,7 @@ for ax, (t, sk, lab, yl) in zip(axs, (("nlst", "size_nodule", "a  Held-out NLST"
     ax.set_title(lab, loc="left", fontsize=8, fontweight="bold"); ax.grid(axis="y", lw=0.3, color="#ddd"); ax.spines[["top", "right"]].set_visible(False)
 axs[0].set_ylabel("Mean single-run AUC (95% CI)")
 h, l = axs[0].get_legend_handles_labels(); fig.legend(h, l, loc="lower center", ncol=3, fontsize=6.8, frameon=False, bbox_to_anchor=(0.5, -0.01))
-fig.tight_layout(rect=(0, 0.13, 1, 1)); save(fig, 4)
+fig.tight_layout(rect=(0, 0.13, 1, 1)); save(fig, "S1")
 # ---------- Fig 1 design
 fig, ax = plt.subplots(figsize=(7.2, 3.6)); ax.set_xlim(0, 100); ax.set_ylim(0, 50); ax.axis("off")
 def box(x, y, w, h, txt, fc="white", fs=6.6):
