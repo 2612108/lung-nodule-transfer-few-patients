@@ -228,6 +228,12 @@ def table_tl():
         a, s_, cc = k.split("|"); st = Q[f"cf|{a}|{s_}"][cc]["all"]; mark = " ^d^" if k in TLCHG else ""
         rows.append(f"| {nm[a]} {cn[cc]} | {s_} | {dd(st)} | {dd(v)}{mark} |")
     return "\n".join(rows)
+# ---- r9: within-Lung-RADS CIs (summary_r9)
+W9 = json.load(open(f"{H}/results/summary_r9.json")); w4 = W9["4B/4X"]
+s4 = [k for k in ("scratch|all", "full|all", "fmcib|all") if sig(w4[k + "|vs_size"]) and up(w4[k + "|vs_size"])]; assert len(s4) == 3
+assert not any(up(w4[k]) for k in w4 if k.endswith("|vs_size") and k[:-8] not in s4)
+V["n4B"] = f"{w4['n']} patients, {w4['cancers']} with cancer"; V["r4B"] = rng([w4[k + "|vs_size"] for k in s4])
+V["shR"] = rng([SH[f"{a}|{s_}"]["vs_standard"] for a in ("lastS", "fullS") for s_ in ("200", "400")])
 def runrange(k): x = d[k]["nlst_runs"]; return f"{min(x):.2f} to {max(x):.2f}"
 def tok(m):
     t = m.group(1)
@@ -333,9 +339,18 @@ def table_strata():
     return "\n".join(rows)
 def table_lr():
     cols = [("size", "Diameter"), ("zeroshot", "Zero-shot LIDC"), ("scratch|100", "Scratch, 100"), ("scratch|all", "Scratch, all"), ("last|100", "Last-block, 100"), ("last|all", "Last-block, all"), ("full|100", "Full, 100"), ("full|all", "Full, all"), ("fmcib|100", "FMCIB probe, 100"), ("fmcib|all", "FMCIB probe, all")]
-    cats = list(W)
-    rows = ["| Score | " + " | ".join(f"{c} ({W[c]['n']}; {W[c]['cancers']})" for c in cats) + " |", "|---|" + "---|" * len(cats)]
-    for k, nm in cols: rows.append(f"| {nm} | " + " | ".join(f"{W[c][k]:.3f}" for c in cats) + " |")
+    cats = list(W9)
+    rows = ["| Score | " + " | ".join(f"{c} ({W9[c]['n']}; {W9[c]['cancers']})" for c in cats) + " |", "|---|" + "---|" * len(cats)]
+    for k, nm in cols: rows.append(f"| {nm} | " + " | ".join(f"{f3(W9[c][k][0])} ({ci(W9[c][k])})" + ("^c^" if k != "size" and sig(W9[c][k + '|vs_size']) else "") for c in cats) + " |")
+    return "\n".join(rows)
+def table_s11():
+    def dd(v): return f"{sg(v[0])} ({f3(v[1])} to {f3(v[2])})"
+    nm = {"scratch": "Scratch", "last": "Last-block", "full": "Full", "fmcib": "FMCIB probe"}
+    rows = ["| Arm | Patients | vs Lung-RADS | Combined with diameter, minus diameter | Combined with Lung-RADS, minus Lung-RADS |", "|---|---|---|---|---|"]
+    for a in ("scratch", "last", "full", "fmcib"):
+        for s_ in SZ:
+            k = f"{a}|{s_}"; lr = C3[k]["vs_lungrads"] if a == "fmcib" else Q2["cells"][k]["vs_lungrads"]
+            rows.append(f"| {nm[a]} | {s_} | {dd(lr)} | {dd(Q3['stack_size'][k]['vs_size'])} | {dd(Q3['stack_lr'][k]['vs_lungrads'])} |")
     return "\n".join(rows)
 def table_holm():
     rows = ["| Comparison | Difference (95% CI) | Raw p | Holm-adjusted p |", "|---|---|---|---|"]
@@ -387,9 +402,9 @@ s = re.sub(r"\{\{([^}]+)\}\}", tok, s)
 assert "{{" not in s
 s = s.replace("<!--REFERENCES-->", "<!--REFERENCES-->\n" + "\n".join(f"{i + 1}. {R[k]}" for i, k in enumerate(order)) + "\n<!--ENDREFS-->")
 open(f"{M}/manuscript_filled.md", "w").write(s)
-e = open(f"{M}/esm_src.md").read().replace("{{TABLES1}}", table_strata()).replace("{{TABLES2}}", table_nlst()).replace("{{TABLE3}}", table3()).replace("{{TABLE4}}", table4()).replace("{{TABLES5}}", table_lr()).replace("{{TABLES6}}", table_holm()).replace("{{TABLES7}}", table_head()).replace("{{TABLES8}}", table_fmft()).replace("{{TABLES9}}", table_a5()).replace("{{TABLES10}}", table_tl())
+e = open(f"{M}/esm_src.md").read().replace("{{TABLES1}}", table_strata()).replace("{{TABLES2}}", table_nlst()).replace("{{TABLE3}}", table3()).replace("{{TABLE4}}", table4()).replace("{{TABLES5}}", table_lr()).replace("{{TABLES6}}", table_holm()).replace("{{TABLES7}}", table_head()).replace("{{TABLES8}}", table_fmft()).replace("{{TABLES9}}", table_a5()).replace("{{TABLES10}}", table_tl()).replace("{{TABLES11}}", table_s11())
 e = re.sub(r"\{\{([^}]+)\}\}", tok, e); assert "{{" not in e
-hdr = ("# Online Resource 1\n\n**Fine-tuning a pretrained lung nodule model at a new screening site: comparison with the unchanged model and nodule size**\n\n"
+hdr = ("# Online Resource 1\n\n**Fine-tuning a compact pretrained lung nodule model at a new screening site: comparison with the unchanged model and nodule size**\n\n"
        "Biomedical Engineering Letters. Quang-Tuyen Lai, Thanh-Nghia Nguyen. Corresponding author: nghiant@hcmute.edu.vn\n\n")
 open(f"{M}/esm_filled.md", "w").write(hdr + e)
 body = s.split("## Introduction")[1].split("<!--REFERENCES-->")[0]; abst = s.split("## Abstract")[1].split("**Keywords**")[0]
