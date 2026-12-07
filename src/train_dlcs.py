@@ -38,6 +38,7 @@ def main(arm, size, r, f, bs=32):
     t0 = time.time()
     for ep in range(E):
         m.train(); perm = np.random.permutation(len(tr))
+        if arm in ("head", "headR"): m.eval()  # frozen trunk keeps BN statistics (as in train_tl.py)
         for i in range(0, len(perm) - bs + 1, bs):
             b = torch.tensor(perm[i:i + bs], device=dev)
             loss = F.cross_entropy(fwd(m, R.augment(R.crop(Xt[b].float().unsqueeze(1), 32, True))), yt[b], weight=w)

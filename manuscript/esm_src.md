@@ -6,7 +6,7 @@ Target fractions were 5%, 10%, 25%, 50%, and 100% of the 2120 LUNA25 patients (1
 
 In the secondary analysis, the estimand was the mean AUC of ten single runs. A two-level bootstrap with 2000 replicates resampled runs and then patients. Patient-level AUC and diameter strata on held-out NLST used 1000 replicates, without adjustment for multiplicity. Reporting followed the Checklist for Artificial Intelligence in Medical Imaging where applicable (CLAIM).
 
-All 200 main runs and 60 sensitivity runs were completed (Tables S2 to S4; Fig. S1). On held-out NLST, full fine-tuning with 106 patients reached {{n:full_0.05}}, against {{n:scratch_0.05}} from scratch ({{dSs:full_0.05}}) and {{n:zeroshot}} for the zero-shot model ({{dZs:full_0.05}}). Full fine-tuning was marginally above the zero-shot model from 212 patients ({{dZs:full_0.1}}), and both fine-tuning arms were above it from 530 patients ({{rZN}}). The annotated diameter, however, reached {{SN}}, above every model by at least {{minGap}}. On the LIDC-protocol subset, diameter reached {{sNl}} and the zero-shot model {{l:zeroshot}}; no fine-tuned model exceeded the zero-shot model ({{rZL}}). Within 10–20-mm nodules, the zero-shot model was better than scratch and fine-tuned models at most sizes, and no model exceeded it. The FMCIB probe reached {{n:fmcib_0.05}} to {{n:fmcib_1.0}} on held-out NLST, below fine-tuning at every size. With a random output layer, {{nbad}} of 20 head and last-block runs with 106 patients had an AUC below 0.75, two of them near-inverted ({{inv}}). Averaging the scores of models trained on three subsets, as in our first analysis, raised this AUC to {{v1:full_0.05}}.
+All 200 main runs and 60 sensitivity runs were completed (Tables S2 to S4; Fig. S1). On held-out NLST, full fine-tuning with 106 patients reached {{n:full_0.05}}, against {{n:scratch_0.05}} from scratch ({{dSs:full_0.05}}) and {{n:zeroshot}} for the zero-shot model ({{dZs:full_0.05}}). Full fine-tuning was marginally above the zero-shot model from 212 patients ({{dZs:full_0.1}}), and both fine-tuning arms were above it from 530 patients ({{rZN}}). The annotated diameter, however, reached {{SN}}, above every model by at least {{minGap}}. On the LIDC-protocol subset, diameter reached {{sNl}} and the zero-shot model {{l:zeroshot}}; no fine-tuned model exceeded the zero-shot model ({{rZL}}). Within 10–20-mm nodules, the zero-shot model was better than scratch and fine-tuned models at most sizes, and no model exceeded it. The FMCIB probe reached {{n:fmcib_0.05}} to {{n:fmcib_1.0}} on held-out NLST, below fine-tuning at every size. With a random output layer, {{nbad}} of 20 head and last-block runs with 106 patients had an AUC below 0.75, two of them near-inverted ({{inv}}). Averaging the scores of models trained on three subsets, as in our first analysis, raised this AUC to {{v1:full_0.05}}. Two lessons on method follow. Ensembles of models trained on different subsets use more patients than stated and inflate the AUC, so single runs should be reported. A randomly initialized output layer sometimes gave near-inverted solutions that a sign check on training data did not detect.
 
 ![](figs/Fig4.png)
 
@@ -43,3 +43,17 @@ Values are mean single-run AUC with two-level bootstrap 95% confidence intervals
 {{TABLES5}}
 
 Column headers give the category (patients; cancers). Point estimates; mean over cross-fitting repeats (zero-shot: mean over three source models). 100 and all: number of DLCS training patients. Categories 4B and 4X are pooled. Lung-RADS category 1 (8 patients, no cancer) is not shown. AUC, area under the receiver operating characteristic curve; DLCS, Duke Lung Cancer Screening; FMCIB, foundation model for cancer imaging biomarkers
+
+
+**Table S6** Primary family of 35 comparisons on DLCS: raw and Holm-adjusted p-values
+
+{{TABLES6}}
+
+Differences in patient-level AUC with 95% confidence intervals and two-sided p-values from 10,000 paired patient bootstrap resamples; sorted by raw p-value. AUC, area under the receiver operating characteristic curve; DLCS, Duke Lung Cancer Screening
+
+
+**Table S7** Post hoc: head retraining (fully connected layers only, batch-normalization statistics frozen) on DLCS
+
+{{TABLES7}}
+
+Patient-level AUC, mean of three cross-fitting repeats on the same folds and subsets as the primary arms; differences with 95% confidence intervals from 10,000 paired patient bootstrap resamples. Last column: out-of-fold logistic combination with log diameter (Eq. 5) minus diameter alone. AUC, area under the receiver operating characteristic curve; DLCS, Duke Lung Cancer Screening

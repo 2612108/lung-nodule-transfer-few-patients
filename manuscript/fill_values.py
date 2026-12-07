@@ -4,10 +4,10 @@ import json, os, re, ast, glob, collections, numpy as np, pandas as pd
 H = os.path.expanduser("~/paper_tl"); M = f"{H}/manuscript"
 d = json.load(open(f"{H}/results/summary_a2.json")); v1 = json.load(open(f"{H}/results/summary.json"))
 ph = json.load(open(f"{H}/results/posthoc.json")); p2 = json.load(open(f"{H}/results/posthoc_r2.json"))
-Q = json.load(open(f"{H}/results/summary_dlcs.json")); p3 = json.load(open(f"{H}/results/posthoc_r3.json")); Q2 = json.load(open(f"{H}/results/summary_dlcs2.json")); Q3 = json.load(open(f"{H}/results/summary_dlcs3.json"))
+Q = json.load(open(f"{H}/results/summary_dlcs.json")); p3 = json.load(open(f"{H}/results/posthoc_r3.json")); Q2 = json.load(open(f"{H}/results/summary_dlcs2.json")); Q3 = json.load(open(f"{H}/results/summary_dlcs3.json")); QH = json.load(open(f"{H}/results/summary_dlcs_head.json"))["cells"]
 R = json.load(open(f"{M}/refs.json")); FR = ["0.05", "0.1", "0.25", "0.5", "1.0"]; NP = dict(zip(FR, [106, 212, 530, 1060, 2120]))
 EP = dict(zip(FR, [268, 190, 120, 85, 60]))
-def f3(x): return ((f"{x:.5f}" if abs(x) < 0.00005 else f"{x:.4f}") if 0 < abs(x) < 0.0005 else f"{x:.3f}").replace("-", "−")
+def f3(x): return (("−0.000" if x < 0 else "0.000") if abs(x) < 0.0005 else f"{x:.3f}".replace("-", "−"))
 def sg(x): return ("+" if x >= 0 else "−") + f"{abs(x):.3f}"
 def ci(v): return f"{f3(v[1])}–{f3(v[2])}"
 def dci(v): return f"{sg(v[0])} (95% CI, {f3(v[1])} to {f3(v[2])})"
@@ -85,8 +85,8 @@ CD = {sz: _comp(sz) for sz in SZ}
 for sz in SZ: assert EPD[sz] == int(round(60 * _np.sqrt(2120 / _np.mean(CD[sz][0])))), sz
 V["TABLE1D"] = "\n".join(f"| DLCS {sz} | {_r(CD[sz][0])} | {_r(CD[sz][1])} | {_r(CD[sz][2])} | {_r(CD[sz][3])} | {EPD[sz]} |" for sz in SZ)
 V["cD100"] = _r(CD["100"][1]).replace("–", " to "); assert V["cD100"] == "3 to 15"
-_L = [json.loads(l) for l in open(f"{H}/logs/dlcs_runs.jsonl")][1:]  # first line = smoke run
-assert len(_L) == 225; V["tD"] = f"{min(l['time_s'] for l in _L)} to {max(l['time_s'] for l in _L)}"
+_L = [r for r in [json.loads(l) for l in open(f"{H}/logs/dlcs_runs.jsonl")][1:] if r["arm"] in ("scratch", "last", "full", "head")]  # first line = smoke run; head arm counted separately
+assert len(_L) == 300; V["tD"] = f"{min(l['time_s'] for l in _L)} to {max(l['time_s'] for l in _L)}"
 def sig(v): return v[1] >= 0.0005 or v[2] <= -0.0005  # must visibly exclude 0 at 3 decimals
 def up(v): return v[1] >= 0.0005
 def dn(v): return v[2] <= -0.0005
@@ -165,6 +165,20 @@ wf = [v["within_fold"] - v["pooled"] for v in cells.values()]; assert min(wf) >=
 V["wfR"] = f"{min(wf):.3f} to {max(wf):.3f}"
 for a in ALLD:
     for s_ in SZ: assert abs(cells[f"{a}|{s_}"]["pooled"] - CF(a, s_)["all"][0]) < 1e-9
+
+# ---- head retraining arm (post hoc, r6)
+h1 = QH["100"]; assert up(h1["vs_scratch"]) and dn(h1["vs_zeroshot"]) and not sig(h1["vs_last"])
+assert not any(sig(QH[s_]["vs_last"]) for s_ in SZ) and not any(up(QH[s_]["vs_size"]) or up(QH[s_]["vs_zeroshot"]) for s_ in SZ)
+assert not any(sig(QH[s_]["stack_vs_size"]) for s_ in SZ)
+V["hd100"] = f3(h1["auc"][0]); V["hdS"] = dci(h1["vs_scratch"]); V["hdZ"] = dci(h1["vs_zeroshot"])
+V["hdR"] = f"{min(QH[s_]['auc'][0] for s_ in SZ[1:]):.3f} to {max(QH[s_]['auc'][0] for s_ in SZ[1:]):.3f}"
+V["hdL"] = rng([QH[s_]["vs_last"] for s_ in SZ])
+def table_head():
+    rows = ["| Patients | AUC (95% CI) | vs scratch | vs last-block | vs zero-shot | vs diameter | Combined with diameter, minus diameter |", "|---|---|---|---|---|---|---|"]
+    def dd(v): return f"{sg(v[0])} ({f3(v[1])} to {f3(v[2])})"
+    for s_ in SZ:
+        e = QH[s_]; rows.append(f"| {_r(CD[s_][0])} | {f3(e['auc'][0])} ({ci(e['auc'])}) | {dd(e['vs_scratch'])} | {dd(e['vs_last'])} | {dd(e['vs_zeroshot'])} | {dd(e['vs_size'])} | {dd(e['stack_vs_size'])} |")
+    return "\n".join(rows)
 def runrange(k): x = d[k]["nlst_runs"]; return f"{min(x):.2f} to {max(x):.2f}"
 def tok(m):
     t = m.group(1)
@@ -274,6 +288,15 @@ def table_lr():
     rows = ["| Score | " + " | ".join(f"{c} ({W[c]['n']}; {W[c]['cancers']})" for c in cats) + " |", "|---|" + "---|" * len(cats)]
     for k, nm in cols: rows.append(f"| {nm} | " + " | ".join(f"{W[c][k]:.3f}" for c in cats) + " |")
     return "\n".join(rows)
+def table_holm():
+    rows = ["| Comparison | Difference (95% CI) | Raw p | Holm-adjusted p |", "|---|---|---|---|"]
+    lab = {"vs_scratch": "minus scratch", "vs_zeroshot": "minus zero-shot", "vs_size": "minus diameter"}
+    nm = {"scratch": "Scratch", "last": "Last-block", "full": "Full"}
+    for k in sorted(FAM, key=lambda k: FAM[k]["p"]):
+        a_, s_, c_ = k.split("|"); d_ = C3[f"{a_}|{s_}"][c_] if c_ in C3[f"{a_}|{s_}"] else None
+        def pf(v): return "<0.001" if v < 0.001 else f"{v:.3f}"
+        rows.append(f"| {nm[a_]}, {s_} patients, {lab[c_]} | {sg(d_[0])} ({f3(d_[1])} to {f3(d_[2])}) | {pf(FAM[k]['p'])} | {pf(FAM[k]['p_holm'])} |")
+    return "\n".join(rows)
 def table3():
     rows = ["| Arm | Output layer | 106 patients | 212 patients |", "|---|---|---|---|"]
     for a, nm in (("head", "Head retraining"), ("last", "Last-block fine-tuning"), ("full", "Full fine-tuning")):
@@ -315,7 +338,7 @@ s = re.sub(r"\{\{([^}]+)\}\}", tok, s)
 assert "{{" not in s
 s = s.replace("<!--REFERENCES-->", "<!--REFERENCES-->\n" + "\n".join(f"{i + 1}. {R[k]}" for i, k in enumerate(order)) + "\n<!--ENDREFS-->")
 open(f"{M}/manuscript_filled.md", "w").write(s)
-e = open(f"{M}/esm_src.md").read().replace("{{TABLES1}}", table_strata()).replace("{{TABLES2}}", table_nlst()).replace("{{TABLE3}}", table3()).replace("{{TABLE4}}", table4()).replace("{{TABLES5}}", table_lr())
+e = open(f"{M}/esm_src.md").read().replace("{{TABLES1}}", table_strata()).replace("{{TABLES2}}", table_nlst()).replace("{{TABLE3}}", table3()).replace("{{TABLE4}}", table4()).replace("{{TABLES5}}", table_lr()).replace("{{TABLES6}}", table_holm()).replace("{{TABLES7}}", table_head())
 e = re.sub(r"\{\{([^}]+)\}\}", tok, e); assert "{{" not in e
 hdr = ("# Online Resource 1\n\n**Fine-tuning a pretrained lung nodule model at a new screening site: comparison with the unchanged model and nodule size**\n\n"
        "Biomedical Engineering Letters. Quang-Tuyen Lai, Thanh-Nghia Nguyen. Corresponding author: nghiant@hcmute.edu.vn\n\n")
