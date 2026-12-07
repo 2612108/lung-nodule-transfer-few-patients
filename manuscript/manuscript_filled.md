@@ -12,9 +12,9 @@ Quang-Tuyen Lai^1^ (ORCID 0009-0003-9898-9696), Thanh-Nghia Nguyen^1,*^ (ORCID 0
 
 **Purpose** A screening site building its own nodule malignancy model often has few patients with known outcomes. We asked whether fine-tuning a model pretrained on public radiologist ratings helps, compared with training from scratch, the unchanged model, and nodule size.
 
-**Methods** A compact three-dimensional convolutional network pretrained on LIDC-IDRI ratings was fine-tuned, or a network was trained from scratch, on 100 to about 1290 patients of the Duke Lung Cancer Screening dataset (1613 patients, 144 with cancer), with five-fold cross-fitting repeated three times. Comparators were the unchanged (zero-shot) model and the annotated nodule diameter, whose AUCs were known when this analysis was planned. Post hoc additions were Lung-RADS, a foundation model (FMCIB), an outcome-trained source model, and a shorter schedule.
+**Methods** A compact three-dimensional convolutional network pretrained on LIDC-IDRI ratings was fine-tuned, or a network was trained from scratch, on 100 to about 1290 patients of the Duke Lung Cancer Screening dataset (1613 patients, 144 with cancer), with five-fold cross-fitting repeated three times. Comparators were the unchanged (zero-shot) model and the annotated nodule diameter, whose AUCs were known when this analysis was planned. Post hoc additions were Lung-RADS, a foundation model (FMCIB), outcome-trained source models (including the released LUNA25 challenge model), and a shorter schedule.
 
-**Results** With 100 local patients, last-block fine-tuning reached an area under the curve (AUC) of 0.737, against 0.639 from scratch (difference +0.098; 95% CI, 0.064 to 0.132). It did not beat the zero-shot model (0.762). No primary arm exceeded the zero-shot model or diameter (0.789) overall, or added to diameter. Post hoc, Lung-RADS reached 0.809. FMCIB, an outcome-trained source, and a shorter schedule did not change these findings.
+**Results** With 100 local patients, last-block fine-tuning reached an area under the curve (AUC) of 0.737, against 0.639 from scratch (difference +0.098; 95% CI, 0.064 to 0.132). It did not beat the zero-shot model (0.762). No primary arm exceeded the zero-shot model or diameter (0.789) overall, or added to diameter. Post hoc, Lung-RADS reached 0.809. FMCIB, outcome-trained sources, including the released LUNA25 challenge model, and a shorter schedule did not change these findings.
 
 **Conclusion** For this compact network, fine-tuning with about 100 local patients beat training from scratch but not the unchanged model, and no network beat nodule size. Sites should compare local models with both before use.
 
@@ -26,7 +26,7 @@ Low-dose computed tomography (CT) screening reduces lung cancer mortality [1, 2]
 
 When labels are scarce, one remedy is semi-supervised or self-supervised learning [10, 11]. Another is transfer learning, which adapts a model trained on another dataset [12, 13]. Its value depends on the target size, the similarity of source and target tasks, and how much of the network is retrained [14–17]. For three-dimensional CT, Models Genesis and the FMCIB foundation model have been proposed as starting points [18, 19].
 
-For lung nodules, the evidence is incomplete. Obreja et al. measured how performance grows with the size of the training set, but without transfer [20]. Zhou et al. showed that self-supervised pretraining helped lung nodule tasks compared with training from scratch [18]. Others transferred models between populations, again at one size [21, 22]. Pai et al. reported that the FMCIB features helped most when training data were few [19]. Most studies compare fine-tuning only with training from scratch. A site, however, has two simpler options: use a pretrained model unchanged, or rank nodules by size. A local model is useful only if it beats both. In addition, the largest public nodule dataset, LIDC-IDRI, carries radiologist ratings of suspected malignancy rather than confirmed diagnoses [23]. Whether a model trained on such ratings is a useful starting point at a new site has not been measured across training sizes.
+For lung nodules, the evidence is incomplete. Obreja et al. measured how performance grows with the size of the training set, but without transfer [20]. Zhou et al. found that self-supervised pretraining beat scratch on lung nodule tasks [18]. Others transferred models between populations, again at one size [21, 22]. Pai et al. reported that the FMCIB features helped most when training data were few [19]. Most studies compare fine-tuning only with training from scratch. A site, however, has two simpler options: use a pretrained model unchanged, or rank nodules by size. A local model is useful only if it beats both. In addition, the largest public nodule dataset, LIDC-IDRI, carries radiologist ratings of suspected malignancy rather than confirmed diagnoses [23]. Whether a model trained on such ratings is a useful starting point at a new site has not been measured across training sizes.
 
 We asked three questions. With how many local patients does fine-tuning a rating-pretrained model beat training from scratch? With how many does it beat the unchanged model? Does any model beat nodule size? We answered them with a learning curve on one institution's screening data. Because reference AUCs on these data were known when this analysis was planned, it is exploratory.
 
@@ -34,7 +34,7 @@ We asked three questions. With how many local patients does fine-tuning a rating
 
 ### Study design and protocol history
 
-The study followed a written protocol that fixed the data, training settings, arms, and analyses before any training run (repository commit 98aa337). The original design trained on random patient subsets of LUNA25 and tested on held-out National Lung Screening Trial (NLST) patients. Three amendments followed, each recorded before the runs it affects. Amendment A1 (commit 8da03e2) set the initialization of the new output layer after smoke tests. Amendment A2 (commit f384751) followed the first results. It made the AUC of a single training run the estimand and added the unchanged (zero-shot) model as a comparator. Internal review then found that annotated diameter separated held-out NLST almost perfectly, because its malignant and benign lesions came from different annotation projects. Amendment A3 (commit f66d88f) therefore made a learning curve within the Duke Lung Cancer Screening (DLCS) dataset the primary analysis. A3 was written before any model was trained on DLCS. The AUCs of the zero-shot model, the LUNA25-trained models, and diameter on DLCS were already known at that time. The LUNA25 learning curve is reported as a secondary analysis. Fig. 1 summarizes the design.
+The study followed a written protocol that fixed the data, training settings, arms, and analyses before any training run (repository commit 98aa337). The original design trained on LUNA25 subsets and tested on held-out National Lung Screening Trial (NLST) patients. Each amendment was recorded before the runs it affects (Online Resource 1, Section S3). Internal review found that annotated diameter separated held-out NLST almost perfectly, because its malignant and benign lesions came from different annotation projects. Amendment A3 (commit f66d88f) therefore made a learning curve within the Duke Lung Cancer Screening (DLCS) dataset the primary analysis. A3 was written before any model was trained on DLCS. However, the DLCS AUCs of the unchanged (zero-shot) model, the LUNA25-trained models, and diameter were already known. The LUNA25 learning curve is a secondary analysis. Fig. 1 summarizes the design.
 
 ### Data
 
@@ -71,7 +71,7 @@ where *p*~c~(*x*) is the softmax probability of class *c*, *N* is the number of 
 
 $$E = \mathrm{round}\left(60\sqrt{2120/n}\right)$$ (3)
 
-so that smaller subsets received more passes over the data; the constant keeps the rule of the LUNA25 analysis (60 epochs for 2120 patients).
+so that smaller subsets received more passes (60 epochs for 2120 patients, as in the LUNA25 analysis).
 
 ### Primary analysis: learning curve within DLCS
 
@@ -87,7 +87,7 @@ $$\mathrm{logit}\,P_i = \beta_0 + \beta_1\log d_i + \beta_2\,\mathrm{logit}\,S_i
 
 The protocol fitted it on the training pool, where scores are overfitted. As a deviation, we fitted it by a second five-fold cross-validation on the cross-fitted scores. The same was done with Lung-RADS in place of log diameter.
 
-Post hoc additions followed internal review. *Lung-RADS* was the category assigned by the radiologist as recorded in DLCS, used as an ordinal score. Patient counts, with cancers in parentheses, were 1: 8 (0), 2: 902 (24), 3: 277 (14), 4A: 227 (27), 4B: 145 (47), 4X: 54 (32). The *FMCIB probe* was a logistic regression on frozen features of the FMCIB foundation model [19], with the regularization fixed in the protocol (C = 3 × 10^−4^, class-balanced). It was fitted on the same subsets and folds as the CNN arms. Amendment A4 (commit e89680a), written after all other DLCS results, added end-to-end *FMCIB fine-tuning*. The whole network (184 million parameters) was trained on the same subsets and folds, with the output layer initialized from the probe. Learning rates were 10^−5^ for the trunk and 10^−4^ for the output layer, with 10√(2120/*n*) epochs. Amendment A5 (commit d41f318) added full fine-tuning from the three LUNA25-trained models and a schedule with a quarter of the epochs (last-block and full fine-tuning, 100 to 400 patients). It also added a two-level bootstrap that resampled repeats and then patients.
+Post hoc additions followed internal review. *Lung-RADS* was the category assigned by the radiologist as recorded in DLCS, used as an ordinal score. Patient counts, with cancers in parentheses, were 1: 8 (0), 2: 902 (24), 3: 277 (14), 4A: 227 (27), 4B: 145 (47), 4X: 54 (32). The *FMCIB probe* was a logistic regression on frozen features of the FMCIB foundation model [19], with the regularization fixed in the protocol (C = 3 × 10^−4^, class-balanced). It was fitted on the same subsets and folds as the CNN arms. Three later amendments (A4 to A6) added arms after the primary DLCS results; settings are in Online Resource 1 (Section S3). A4 added end-to-end *FMCIB fine-tuning* of all 184 million parameters, with the output layer initialized from the probe. A5 added full fine-tuning from the three LUNA25-trained models, a schedule with a quarter of the epochs, and a two-level bootstrap that resampled repeats and then patients. A6 added the released baseline of the LUNA25 challenge [33], an I3D network [34] with 12 million parameters trained on LUNA25 outcomes. It was used unchanged and fully fine-tuned.
 
 ### Secondary analysis: LUNA25 learning curve
 
@@ -103,15 +103,15 @@ In repeat *r*, each patient was scored by the model of the fold that held it out
 
 $$\overline{\mathrm{AUC}} = \frac{1}{3}\sum_{r=1}^{3}\mathrm{AUC}\left(S^{(r)}\right)$$ (7)
 
-and its standard deviation across repeats. Reference models with several checkpoints (zero-shot, LUNA25-trained) were treated the same way: AUCs of single models were averaged, and scores were never averaged. As a sensitivity analysis, AUCs were also computed within each fold and averaged, which removes differences in score scale between fold models.
+and its standard deviation across repeats. For reference models with several checkpoints, AUCs of single models were averaged; scores were never averaged. As a sensitivity analysis, AUCs were also computed within each fold and averaged, which removes differences in score scale between fold models.
 
-The 95% confidence interval (CI) came from 2000 bootstrap resamples of patients [33]; p-values used 10,000 resamples. This CI reflects patient sampling, not the variation between training runs. The same resamples were used for all arms, so differences are paired. For arms *A* and *B*, the 95% CI of Δ = AUC~A~ − AUC~B~ was given by the 2.5th and 97.5th percentiles of its bootstrap values Δ~b~. The two-sided p-value was
+The 95% confidence interval (CI) came from 2000 bootstrap resamples of patients [35]; p-values used 10,000 resamples. This CI reflects patient sampling, not the variation between training runs. The same resamples were used for all arms, so differences are paired. For arms *A* and *B*, the 95% CI of Δ = AUC~A~ − AUC~B~ was given by the 2.5th and 97.5th percentiles of its bootstrap values Δ~b~. The two-sided p-value was
 
 $$p = 2\min\left\{\Pr(\Delta_b\le 0),\ \Pr(\Delta_b\ge 0)\right\}$$ (8)
 
 The primary family had 35 comparisons: fine-tuning against scratch and against the zero-shot model, and each locally trained arm against diameter, at five sizes. This family and its Holm adjustment were defined after internal review (raw and adjusted values in Online Resource 1, Table S6). A difference was called nominally significant if its 95% CI excluded 0. No equivalence margin was set, so CIs that contained 0 were not taken as evidence of equivalence. AUCs were also computed within patient diameter strata (<8, 8 to <15, and ≥15 mm), which A3 fixed. Strata, combinations, and post hoc references were not adjusted.
 
-In the secondary analysis, a two-level bootstrap resampled runs and then patients (Online Resource 1). Reporting followed the Checklist for Artificial Intelligence in Medical Imaging where applicable [34].
+In the secondary analysis, a two-level bootstrap resampled runs and then patients (Online Resource 1). Reporting followed the Checklist for Artificial Intelligence in Medical Imaging where applicable [36].
 
 ### Software and use of AI tools
 
@@ -121,13 +121,13 @@ Analyses used Python 3.12, PyTorch 2.11, and scikit-learn 1.9 on one NVIDIA GeFo
 
 ### Primary analysis: DLCS
 
-All 225 runs were completed. Table 2 gives the AUCs, and Figs. 4 and 5 show the learning curves and paired differences. The standard deviation across repeats was 0.001 to 0.023. Within-fold AUCs were 0.000 to 0.011 higher than pooled AUCs, with the same pattern.
+All 225 runs were completed. Table 2 and Figs. 4 and 5 give the results. The standard deviation across repeats was 0.001 to 0.023. Within-fold AUCs were 0.000 to 0.011 higher than pooled AUCs, with the same pattern.
 
 *Against scratch.* With 100 patients, scratch reached 0.639 (95% CI, 0.604–0.672). Last-block and full fine-tuning reached 0.737 and 0.720, with differences of +0.098 (95% CI, 0.064 to 0.132) and +0.081 (95% CI, 0.050 to 0.112). With 200 patients, the gains were +0.056 and +0.040. All four gains were nominally significant; all but the last remained so after Holm adjustment (Holm-adjusted p = 0.11 for full fine-tuning with 200 patients). From 400 patients onward, fine-tuning and scratch did not differ (−0.013 to +0.014).
 
 *Against the unchanged model.* The zero-shot model reached 0.762 (95% CI, 0.719–0.803) with no local training. With 100 patients, both fine-tuning arms were nominally below it (−0.026 (95% CI, −0.049 to −0.004) for last-block and −0.043 (95% CI, −0.072 to −0.014) for full fine-tuning). Neither difference remained after Holm adjustment (Holm-adjusted p = 0.90 and Holm-adjusted p = 0.14). From 200 patients onward, fine-tuned models did not differ from it (−0.009 to +0.017). Scratch was below it with 100 and 200 patients (unadjusted). Models trained on 2120 LUNA25 patients reached 0.788 (scratch) and 0.778 (full fine-tuning), also not different from the zero-shot model.
 
-*Against clinical references.* Diameter alone reached 0.789 (95% CI, 0.746–0.826). No model exceeded it at any size. Scratch and full fine-tuning with up to 400 patients, and last-block fine-tuning with 100 patients, were nominally below it (Fig. 5c); after Holm adjustment, this held for scratch with 100 and 200 patients and both fine-tuning arms with 100 patients. The best locally trained CNN was scratch with all patients (0.788; difference −0.001 (95% CI, −0.025 to 0.023)). Combined with diameter by Eq. 5, no CNN improved on diameter alone (largest gain 0.010). Lung-RADS reached 0.809 (95% CI, 0.768–0.847), similar to diameter (+0.020 (95% CI, −0.011 to 0.051)) and above the zero-shot model (+0.047 (95% CI, 0.017 to 0.075)). No locally trained model exceeded Lung-RADS (−0.170 to −0.021).
+*Against clinical references.* Diameter alone reached 0.789 (95% CI, 0.746–0.826), and no model exceeded it. Scratch and full fine-tuning with up to 400 patients, and last-block fine-tuning with 100 patients, were nominally below it (Fig. 5c); after Holm adjustment, this held for scratch with 100 and 200 patients and both fine-tuning arms with 100 patients. Combined with diameter by Eq. 5, no CNN improved on diameter alone (largest gain 0.010). Lung-RADS reached 0.809 (95% CI, 0.768–0.847), similar to diameter (+0.020 (95% CI, −0.011 to 0.051)) and above the zero-shot model (+0.047 (95% CI, 0.017 to 0.075)). No locally trained model exceeded Lung-RADS (−0.170 to −0.021).
 
 *FMCIB probe (post hoc).* The probe reached 0.716 with 100 patients and up to 0.781 with more, above scratch with 100 patients (+0.078 (95% CI, 0.042 to 0.112)) and 200 patients (+0.055 (95% CI, 0.023 to 0.088)). It did not differ from either fine-tuning arm at any size (−0.020 to +0.019) and did not exceed the zero-shot model, diameter, or Lung-RADS. Unlike the CNNs, it added to diameter when combined by Eq. 5 with 200 and 400 patients (+0.020 (95% CI, 0.002 to 0.038) and +0.022 (95% CI, 0.004 to 0.040)), and similarly to Lung-RADS (+0.015 to +0.016).
 
@@ -135,7 +135,11 @@ All 225 runs were completed. Table 2 gives the AUCs, and Figs. 4 and 5 show the 
 
 *FMCIB fine-tuning (post hoc).* Fine-tuning the whole foundation model reached 0.670 with 100 patients, below the zero-shot model (−0.092 (95% CI, −0.132 to −0.050)) and the frozen FMCIB probe (−0.046 (95% CI, −0.072 to −0.020)). With 200 patients (0.709), it was still below both. From 400 patients, it did not differ from the CNN arms or the zero-shot model and reached 0.776 (0.734–0.817) with all patients. It never exceeded diameter or Lung-RADS or added to diameter (Table S8).
 
-*Outcome-trained source and shorter schedule (post hoc, A5).* The three LUNA25-trained models reached 0.777 (0.732–0.818) on DLCS unchanged. Fine-tuning them on 100 DLCS patients lowered this to 0.741 (−0.036 (95% CI, −0.063 to −0.008)). From 200 patients, fine-tuned and unchanged models did not differ (−0.013 to +0.008), and none exceeded diameter or Lung-RADS or added to diameter. With a quarter of the epochs, fine-tuning on 100 patients gained +0.018 (last-block) and +0.025 (full) over the standard schedule and no longer differed from the zero-shot model (−0.018 to −0.007). From 200 patients, schedule differences were −0.002 to +0.014 (Table S9). A two-level bootstrap gave wider CIs. All Holm-significant differences remained, but four nominal ones lost significance (Table S10).
+*Outcome-trained source and shorter schedule (post hoc, A5).* The three LUNA25-trained models reached 0.777 (0.732–0.818) on DLCS unchanged. Fine-tuning them on 100 DLCS patients lowered this to 0.741 (−0.036 (95% CI, −0.063 to −0.008)). From 200 patients, fine-tuned and unchanged models did not differ (−0.013 to +0.008), and none exceeded diameter or Lung-RADS or added to diameter. With a quarter of the epochs, fine-tuning on 100 patients gained +0.018 (last-block) and +0.025 (full) over the standard schedule and no longer differed from the zero-shot model (−0.018 to −0.007). From 200 patients, differences were small (Table S9).
+
+*Released LUNA25 challenge model (post hoc, A6).* Unchanged, it reached 0.776 (0.731–0.817), not different from the zero-shot model or diameter (Table 2). Fine-tuning lowered it with 100 to 400 patients (0.644 with 100; −0.132 (95% CI, −0.171 to −0.093)) and gave 0.767 (0.726–0.806) with all patients. It never exceeded diameter, Lung-RADS, or the LIDC fine-tuning arms, or added to diameter (Table S12).
+
+*Two-level bootstrap (A5).* CIs were wider. All Holm-significant differences remained, but four nominal ones lost significance (Table S10).
 
 *Strata* (Table S1). Below 8 mm (1151 patients, 42 with cancer), all AUCs were low (0.554 to 0.622; diameter 0.622). From 8 to <15 mm (302 patients, 50 with cancer), most models had higher AUCs than diameter (0.658), but none significantly. At 15 mm or more (160 patients, 52 with cancer), fine-tuning with 800 or more patients exceeded the zero-shot model (+0.064 to +0.089). Within Lung-RADS categories, AUCs were mostly low. In 4B/4X (199 patients, 79 with cancer), scratch, full fine-tuning, and the FMCIB probe trained on all patients exceeded diameter (+0.110 to +0.130; unadjusted; Table S5).
 
@@ -147,15 +151,15 @@ On held-out NLST, full fine-tuning beat the zero-shot model from 212 patients, b
 
 At a screening site with about 100 patients with known outcomes, fine-tuning a CNN pretrained on public radiologist ratings beat training from scratch. It did not beat the pretrained model used as it was; the point estimates were lower, although not significantly after adjustment. From 400 patients onward, no difference was detected between fine-tuned, scratch, and unchanged models, but CIs allowed differences of up to about 0.05 in either direction. No model, trained locally or on 2120 external patients, beat the annotated nodule diameter or Lung-RADS. A frozen foundation-model probe performed like fine-tuning.
 
-Against scratch, our results agree with prior work: pretraining helps most when target data are scarce [12, 14, 16, 20]. However, scratch with 100 patients is weak, so beating it says little. The more useful reference is the unchanged pretrained model, which needs no local labels. Fine-tuning on 100 patients, of whom between 3 and 15 had cancer, moved the model away from it without improving the AUC. A shorter schedule reduced this loss but gave no gain, and a source trained on confirmed outcomes behaved the same way. With so few cancers, fine-tuning may add noise rather than local knowledge. The larger network behaved the same way: fully fine-tuned FMCIB with 100 to 200 patients fell below the unchanged model and below its own frozen probe.
+Against scratch, our results agree with prior work: pretraining helps most when target data are scarce [12, 14, 16, 20]. However, scratch with 100 patients is weak, so beating it says little. The more useful reference is the unchanged pretrained model, which needs no local labels. Fine-tuning on 100 patients, of whom between 3 and 15 had cancer, moved the model away from it without improving the AUC. A shorter schedule reduced this loss but gave no gain, and sources trained on confirmed outcomes, including the released LUNA25 challenge model, behaved the same way. With so few cancers, fine-tuning may add noise rather than local knowledge. Fully fine-tuned FMCIB with 100 to 200 patients also fell below the unchanged model and its own frozen probe.
 
 Diameter is a strong and well-known predictor [3, 4], and the CNN sees nodule size in its input. Our models did not rank patients better than size did. Combined with size, the CNN scores added nothing; the FMCIB probe added about 0.02 AUC (unadjusted). Patients below 8 mm made up most of the cohort, and no approach worked well in them; the overall AUC therefore largely reflects separation between size groups. In Lung-RADS 4B/4X, however, models trained on all patients ranked cancers better than diameter; this unadjusted finding needs confirmation.
 
-The secondary analysis shows how a test set can mislead: on held-out NLST, gains over the zero-shot model coexisted with a diameter AUC of 0.98, a known kind of shift [35, 36]. Transfer studies should report a size reference on the same test set.
+The secondary analysis shows how a test set can mislead: on held-out NLST, gains over the zero-shot model coexisted with a diameter AUC of 0.98, a known kind of shift [37, 38]. Transfer studies should report a size reference on the same test set.
 
 For practice, a site should first test an available pretrained model, nodule size, and Lung-RADS on its own data. In our data, local fine-tuning with a few hundred patients did not improve on them.
 
-This study has limitations. First, DLCS comes from one institution with 144 cancer patients. Our CIs cannot exclude differences of up to about 0.05 AUC. Second, A3 was written after the NLST results and the DLCS reference AUCs were known, although before any DLCS training. Third, the training rule was fixed and untuned, and the LIDC source was one small network that saw a 32-mm cube and did not beat diameter even without local training. Only one foundation model was fine-tuned end to end, with one untuned rule; others [18] may behave differently. Fourth, 100-patient subsets held only 3 to 15 cancers. Fifth, diameter came from expert annotation; an automatic diameter would likely be weaker. Sixth, secondary comparisons were not adjusted for multiplicity, and Lung-RADS, FMCIB, the LUNA25 source, and the short schedule were added after review. Seventh, calibration and decision thresholds, which matter for deployment, were not studied.
+This study has limitations. First, DLCS comes from one institution with 144 cancer patients. Our CIs allow differences of up to about 0.05 AUC. Second, A3 was written after the NLST results and the DLCS reference AUCs were known, although before any DLCS training. Third, the training rule was fixed and untuned, and the LIDC source was one small network that saw a 32-mm cube and did not beat diameter even without local training. Only one foundation model was fine-tuned end to end, with one untuned rule; others [18] may behave differently. Fourth, diameter came from expert annotation; an automatic diameter would likely be weaker. Fifth, secondary comparisons were not adjusted for multiplicity, and Lung-RADS, FMCIB, the LUNA25 sources, and the short schedule were added after review. Sixth, calibration and decision thresholds, which matter for deployment, were not studied.
 
 ## Conclusion
 
@@ -194,10 +198,12 @@ With about 100 local patients, fine-tuning a compact CNN pretrained on LIDC-IDRI
 30. Renoust B, Baudot P, Voyton CM, Chikbouni D, Foriel T, Haddou Y, et al. LIDC-IDRI-like Multi-Reader annotations of lung nodules on NLST CT scans (LIDC-annot-NLST501) [dataset]. The Cancer Imaging Archive; 2026. https://doi.org/10.7937/Y2DX-E334
 31. He K, Zhang X, Ren S, Sun J. Deep Residual Learning for Image Recognition. In: 2016 IEEE Conference on Computer Vision and Pattern Recognition (CVPR). 2016. p. 770-778. https://doi.org/10.1109/CVPR.2016.90
 32. D’Souza G, Siddalingaswamy PC, Pandya MA. AlterNet-K: a small and compact model for the detection of glaucoma. Biomed Eng Lett. 2024;14:23-33. https://doi.org/10.1007/s13534-023-00307-6
-33. Efron B, Tibshirani RJ. An Introduction to the Bootstrap. Chapman and Hall/CRC; 1994. https://doi.org/10.1201/9780429246593
-34. Tejani AS, Klontzas ME, Gatti AA, Mongan JT, Moy L, Park SH, et al. Checklist for Artificial Intelligence in Medical Imaging (CLAIM): 2024 Update. Radiol Artif Intell. 2024;6:e240300. https://doi.org/10.1148/ryai.240300
-35. Varoquaux G, Cheplygina V. Machine learning for medical imaging: methodological failures and recommendations for the future. NPJ Digit Med. 2022;5:48. https://doi.org/10.1038/s41746-022-00592-y
-36. Geirhos R, Jacobsen JH, Michaelis C, Zemel R, Brendel W, Bethge M, et al. Shortcut learning in deep neural networks. Nat Mach Intell. 2020;2:665-673. https://doi.org/10.1038/s42256-020-00257-z
+33. Peeters D, Obreja B, Antonissen N, Saghir Z, Pastorino U, Silva M, et al. Benchmarking of AI and Radiologists for Indeterminate Lung Nodule Malignancy Risk Estimation at Screening CT: The LUNA25 Challenge. Radiol Artif Intell. 2026;8:e260179. https://doi.org/10.1148/ryai.260179
+34. Carreira J, Zisserman A. Quo Vadis, Action Recognition? A New Model and the Kinetics Dataset. In: 2017 IEEE Conference on Computer Vision and Pattern Recognition (CVPR). 2017. p. 4724-4733. https://doi.org/10.1109/CVPR.2017.502
+35. Efron B, Tibshirani RJ. An Introduction to the Bootstrap. Chapman and Hall/CRC; 1994. https://doi.org/10.1201/9780429246593
+36. Tejani AS, Klontzas ME, Gatti AA, Mongan JT, Moy L, Park SH, et al. Checklist for Artificial Intelligence in Medical Imaging (CLAIM): 2024 Update. Radiol Artif Intell. 2024;6:e240300. https://doi.org/10.1148/ryai.240300
+37. Varoquaux G, Cheplygina V. Machine learning for medical imaging: methodological failures and recommendations for the future. NPJ Digit Med. 2022;5:48. https://doi.org/10.1038/s41746-022-00592-y
+38. Geirhos R, Jacobsen JH, Michaelis C, Zemel R, Brendel W, Bethge M, et al. Shortcut learning in deep neural networks. Nat Mach Intell. 2020;2:665-673. https://doi.org/10.1038/s42256-020-00257-z
 <!--ENDREFS-->
 
 ## Statements and Declarations
@@ -220,7 +226,7 @@ With about 100 local patients, fine-tuning a compact CNN pretrained on LIDC-IDRI
 
 <!--TABLES-->
 
-**Table 1** Training subsets and test sets
+**Table 1** DLCS training subsets and test set
 
 | Set | Patients | Cancer patients | Nodules | Malignant nodules | Epochs |
 |---|---|---|---|---|---|
@@ -230,15 +236,8 @@ With about 100 local patients, fine-tuning a compact CNN pretrained on LIDC-IDRI
 | DLCS 800 | 800 | 61–80 | 1206–1259 | 115–145 | 98 |
 | DLCS all | 1290–1292 | 115–116 | 1962–2006 | 205–218 | 77 |
 | DLCS (all, test by cross-fitting) | 1613 | 144 | 2487 | 264 | – |
-| LUNA25 5% | 106 | – | 281–372 | 12–42 | 268 |
-| LUNA25 10% | 212 | – | 574–720 | 36–75 | 190 |
-| LUNA25 25% | 530 | – | 1503–1649 | 127–159 | 120 |
-| LUNA25 50% | 1060 | – | 3015–3201 | 264–312 | 85 |
-| LUNA25 100% | 2120 | – | 6163 | 555 | 60 |
-| Held-out NLST | 648 | 347 | 2617 | 745 | – |
-| LIDC-protocol subset | 356 | – | 1938 | 66 | – |
 
-DLCS subsets were drawn from the training pool of each fold; ranges are over 15 fold-repeat combinations. LUNA25 ranges are over ten subsets. DLCS, Duke Lung Cancer Screening; NLST, National Lung Screening Trial
+DLCS subsets were drawn from the training pool of each fold; ranges are over 15 fold-repeat combinations. Sets of the secondary analysis are in Table S13. DLCS, Duke Lung Cancer Screening
 
 **Table 2** Patient-level AUC on DLCS by arm and number of local training patients
 
@@ -249,6 +248,7 @@ DLCS subsets were drawn from the training pool of each fold; ranges are over 15 
 | Lung-RADS | 0 | 0.809 (0.768–0.847) | – | +0.047 (0.017 to 0.075) | +0.020 (−0.011 to 0.051) |
 | LUNA25 scratch | 0^d^ | 0.788 (0.744–0.826) | – | +0.026 (−0.001 to 0.052) | −0.001 (−0.024 to 0.021) |
 | LUNA25 full fine-tuning | 0^d^ | 0.778 (0.736–0.820) | – | +0.016 (−0.004 to 0.038) | −0.010 (−0.033 to 0.014) |
+| LUNA25 challenge model^e^ | 0 | 0.776 (0.731–0.817) | – | +0.014 (−0.028 to 0.055) | −0.013 (−0.050 to 0.023) |
 | Scratch | 100 | 0.639 (0.604–0.672)^b,c^ | – | −0.124 (−0.166 to −0.082) | −0.150 (−0.193 to −0.107) |
 |  | 200 | 0.714 (0.681–0.746)^b,c^ | – | −0.048 (−0.086 to −0.009) | −0.075 (−0.109 to −0.041) |
 |  | 400 | 0.753 (0.715–0.787)^c^ | – | −0.009 (−0.044 to 0.026) | −0.036 (−0.068 to −0.003) |
@@ -264,13 +264,13 @@ DLCS subsets were drawn from the training pool of each fold; ranges are over 15 
 |  | 400 | 0.761 (0.720–0.799)^c^ | +0.009 (−0.016 to 0.034) | −0.001 (−0.022 to 0.023) | −0.027 (−0.055 to −0.001) |
 |  | 800 | 0.777 (0.734–0.816) | +0.007 (−0.014 to 0.027) | +0.014 (−0.005 to 0.036) | −0.012 (−0.035 to 0.010) |
 |  | 1290–1292 | 0.779 (0.735–0.820) | −0.009 (−0.028 to 0.010) | +0.017 (−0.002 to 0.038) | −0.009 (−0.031 to 0.012) |
-| FMCIB probe^e^ | 100 | 0.716 (0.680–0.751)^a,b,c^ | +0.078 (0.042 to 0.112) | −0.046 (−0.083 to −0.007) | −0.072 (−0.109 to −0.037) |
+| FMCIB probe^f^ | 100 | 0.716 (0.680–0.751)^a,b,c^ | +0.078 (0.042 to 0.112) | −0.046 (−0.083 to −0.007) | −0.072 (−0.109 to −0.037) |
 |  | 200 | 0.769 (0.731–0.806)^a^ | +0.055 (0.023 to 0.088) | +0.007 (−0.030 to 0.046) | −0.020 (−0.056 to 0.017) |
 |  | 400 | 0.781 (0.740–0.819) | +0.028 (−0.005 to 0.061) | +0.018 (−0.018 to 0.057) | −0.008 (−0.044 to 0.027) |
 |  | 800 | 0.778 (0.734–0.820) | +0.008 (−0.025 to 0.041) | +0.016 (−0.021 to 0.055) | −0.011 (−0.046 to 0.024) |
 |  | 1290–1292 | 0.777 (0.733–0.819) | −0.011 (−0.042 to 0.020) | +0.015 (−0.022 to 0.054) | −0.012 (−0.046 to 0.022) |
 
-Values are the mean AUC of three cross-fitting repeats with patient bootstrap 95% confidence intervals (2000 resamples; Table S6 uses 10,000, so bounds can differ in the third decimal). The zero-shot model is the source model without target training. ^a^ Differs from scratch at the same size; ^b^ differs from the zero-shot model; ^c^ differs from diameter (95% CI of the paired difference excludes 0; not adjusted for multiplicity, see text for Holm-adjusted results). ^d^ Trained on 2120 LUNA25 patients, no DLCS patients. ^e^ Post hoc; frozen FMCIB features with a logistic probe on the same subsets and folds. Lung-RADS: radiologist category used as an ordinal score. AUC, area under the receiver operating characteristic curve; DLCS, Duke Lung Cancer Screening
+Values are the mean AUC of three cross-fitting repeats with patient bootstrap 95% confidence intervals (2000 resamples; Table S6 uses 10,000, so bounds can differ in the third decimal). The zero-shot model is the source model without target training. ^a^ Differs from scratch at the same size; ^b^ differs from the zero-shot model; ^c^ differs from diameter (95% CI of the paired difference excludes 0; not adjusted for multiplicity, see text for Holm-adjusted results). ^d^ Trained on 2120 LUNA25 patients, no DLCS patients. ^e^ Post hoc (A6); released baseline of the LUNA25 challenge, an I3D network, without DLCS training. ^f^ Post hoc; frozen FMCIB features with a logistic probe on the same subsets and folds. Lung-RADS: radiologist category used as an ordinal score. AUC, area under the receiver operating characteristic curve; DLCS, Duke Lung Cancer Screening
 
 <!--FIGURES-->
 
@@ -278,7 +278,7 @@ Values are the mean AUC of three cross-fitting repeats with patient bootstrap 95
 
 **Fig. 2** Example LIDC-IDRI nodules by mean radiologist rating (rows) and diameter (columns). Each panel shows the central axial slice of the 64-mm preprocessed patch; the dashed square marks the 32-mm cube that the network receives, which the largest nodules can exceed (f)
 
-**Fig. 3** (a) The compact three-dimensional CNN (0.21 million parameters; 32-mm input). (b) Network parts trained in each arm: shaded, trained from pretrained weights; hatched, trained from random initialization; white, frozen; asterisks, post hoc arms. FMCIB was used frozen with a probe and fine-tuned end to end (post hoc). (c) Cross-fitted learning-curve procedure on DLCS, repeated three times with new folds
+**Fig. 3** (a) The compact three-dimensional CNN (0.21 million parameters; 32-mm input). (b) Network parts trained in each arm: shaded, trained from pretrained weights; hatched, trained from random initialization; white, frozen; asterisks, post hoc arms; for FMCIB and the released LUNA25 challenge model (I3D), all layers of their own networks were trained. (c) Cross-fitted learning-curve procedure on DLCS, repeated three times with new folds
 
 **Fig. 4** Patient-level AUC on DLCS against the number of local training patients, (a) in all patients and in patients whose largest nodule was (b) below 8 mm, (c) 8 to <15 mm, and (d) 15 mm or more. Logarithmic x-axis; bars are 95% confidence intervals. The dotted line and shaded band show the zero-shot model and its 95% confidence interval; the dashed line shows diameter alone; the dash-dot line shows full fine-tuning on 2120 LUNA25 patients; in (a), the thick solid line shows Lung-RADS (post hoc)
 

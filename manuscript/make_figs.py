@@ -79,7 +79,7 @@ def box(x, y, w, h, txt, fc="white", fs=6.6):
 def arr(x1, y1, x2, y2): ax.annotate("", (x2, y2), (x1, y1), arrowprops=dict(arrowstyle="-|>", lw=0.8, color="k"))
 box(0.5, 33, 27, 15, "Source: LIDC-IDRI\n733 patients, 2259 nodules\nRadiologist ratings (3 classes)\nPretrained 3D CNN\n(0.21 M parameters, 3 models)", fc="#f2f2f2")
 box(0.5, 2, 27, 25, "Secondary: LUNA25 (NLST)\n2120 patients, 555 malignant\nNested subsets 106 to 2120\n(10 per size)\n\nTest: held-out NLST\n648 patients, 2617 nodules\nLIDC-protocol subset", fc="#f2f2f2")
-box(35, 31.5, 29, 17.5, "Arms\nScratch (random initialization)\nLast-block fine-tuning\nFull fine-tuning\n(post hoc: head retraining, FMCIB\nand LUNA25-source fine-tuning,\nquarter-length schedule)")
+box(35, 31.5, 29, 17.5, "Arms\nScratch (random initialization)\nLast-block fine-tuning\nFull fine-tuning\n(post hoc: head retraining, FMCIB,\nLUNA25-source and LUNA25 challenge\nmodel fine-tuning, short schedule)")
 box(35, 2, 29, 25, "References\nZero-shot LIDC model\n(no target training)\nModels trained on 2120 LUNA25\nAnnotated diameter\nLung-RADS (post hoc)\nFMCIB probe (post hoc)\n\nFixed epochs, last epoch used")
 box(71.5, 33, 28, 15, "Primary: DLCS\n1613 patients, 144 with cancer\nNested subsets 100 to about 1290\n5-fold cross-fitting \u00d7 3 repeats\nPatient-level AUC", fc="#e8e8e8")
 box(71.5, 2, 28, 25, "Comparisons (same patients)\nvs scratch\nvs zero-shot model\nvs diameter\n\nWithin diameter strata:\n<8, 8 to <15, \u226515 mm")

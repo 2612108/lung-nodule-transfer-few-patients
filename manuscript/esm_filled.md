@@ -6,7 +6,7 @@ Biomedical Engineering Letters. Quang-Tuyen Lai, Thanh-Nghia Nguyen. Correspondi
 
 ## S1 Secondary analysis: LUNA25 learning curve tested on held-out NLST
 
-LUNA25 is a public set of nodules from NLST participants (Peeters et al., LUNA25 imaging data; LUNA25 annotation data). It contains 2120 patients with 6163 nodules, 555 of them labeled malignant from the NLST outcome. The held-out NLST test set (Imaging Data Commons; NLST collection; no LUNA25 participants) took malignant lesions from NLST-Sybil (Mikhael et al.; NLST-Sybil annotations) and NLSTSeg (NLSTSeg). Benign lesions were LIDC-protocol nodules from LIDC-annot-NLST501 (LIDC-annot-NLST501) in participants without lung cancer; those within 10 mm of a cancer annotation were malignant. The set had 648 patients with 2617 nodules, 745 malignant, in 347 patients with cancer. Duplicate cancer annotations were merged within a series only. Median diameters were 5 mm for benign nodules and 32 and 14 mm for NLST-Sybil and NLSTSeg cancers. A LIDC-protocol subset (356 patients, 1938 nodules, 66 malignant) contained only nodules marked by the same readers.
+LUNA25 is a public set of nodules from NLST participants (Peeters et al., LUNA25 imaging data; LUNA25 annotation data). It contains 2120 patients with 6163 nodules, 555 of them labeled malignant from the NLST outcome. The held-out NLST test set (Imaging Data Commons; NLST collection; no LUNA25 participants) took malignant lesions from NLST-Sybil (Mikhael et al.; NLST-Sybil annotations) and NLSTSeg (NLSTSeg). Benign lesions were LIDC-protocol nodules from LIDC-annot-NLST501 (LIDC-annot-NLST501) in participants without lung cancer; those within 10 mm of a cancer annotation were malignant. The set had 648 patients with 2617 nodules, 745 malignant, in 347 patients with cancer. Duplicate cancer annotations were merged within a series only. Median diameters were 5 mm for benign nodules and 32 and 14 mm for NLST-Sybil and NLSTSeg cancers. A LIDC-protocol subset (356 patients, 1938 nodules, 66 malignant) contained only nodules marked by the same readers. Table S13 lists the LUNA25 training subsets and test sets.
 
 Target fractions were 5%, 10%, 25%, 50%, and 100% of the 2120 LUNA25 patients (106 to 2120 patients). For each of ten subset indices, patients were randomly ordered once, and nested subsets were formed. Run k used subset k, seed k, and source model k mod 3. All arms were tested on held-out NLST at the nodule level and on its LIDC-protocol subset. A sensitivity analysis repeated the transfer arms at 5% and 10% with a random output layer and a sign check on training data. The *FMCIB probe* was a logistic regression on frozen FMCIB features (Pai et al.) fitted on the same subsets, with the regularization fixed in the protocol (C = 3 × 10^−4^). The diameter reference was the annotated diameter.
 
@@ -298,3 +298,42 @@ Differences in patient-level AUC with 95% confidence intervals. Patient bootstra
 | FMCIB probe | all | −0.032 (−0.069 to 0.006) | +0.012 (−0.007 to 0.030) | +0.011 (−0.003 to 0.026) |
 
 Patient-level AUC differences with 95% confidence intervals (10,000 paired patient bootstrap resamples). Combined: out-of-fold logistic combination of log diameter (or Lung-RADS) and the model score, minus diameter (or Lung-RADS) alone. AUC, area under the receiver operating characteristic curve; DLCS, Duke Lung Cancer Screening; FMCIB, foundation model for cancer imaging biomarkers
+
+
+**Table S12** Post hoc (Amendment A6): the released LUNA25 challenge baseline (I3D) on DLCS, unchanged and fully fine-tuned
+
+| Patients | AUC (95% CI) | vs unchanged | vs zero-shot | vs diameter | vs Lung-RADS | Combined with diameter, minus diameter |
+|---|---|---|---|---|---|---|
+| 0 (unchanged) | 0.776 (0.731–0.817) | – | +0.014 (−0.028 to 0.055) | −0.013 (−0.050 to 0.023) | −0.033 (−0.075 to 0.008) | +0.013 (−0.006 to 0.032) |
+| 100 | 0.644 (0.608–0.679) | −0.132 (−0.171 to −0.093) | −0.119 (−0.161 to −0.076) | −0.145 (−0.186 to −0.105) | −0.165 (−0.206 to −0.124) | +0.000 (−0.007 to 0.008) |
+| 200 | 0.707 (0.669–0.745) | −0.069 (−0.105 to −0.031) | −0.055 (−0.098 to −0.012) | −0.081 (−0.123 to −0.041) | −0.101 (−0.143 to −0.060) | +0.007 (−0.004 to 0.019) |
+| 400 | 0.716 (0.678–0.752) | −0.060 (−0.097 to −0.023) | −0.046 (−0.087 to −0.005) | −0.073 (−0.112 to −0.035) | −0.093 (−0.134 to −0.052) | +0.009 (−0.004 to 0.022) |
+| 800 | 0.737 (0.695–0.776) | −0.039 (−0.073 to −0.005) | −0.026 (−0.061 to 0.011) | −0.052 (−0.086 to −0.019) | −0.072 (−0.110 to −0.035) | +0.005 (−0.008 to 0.017) |
+| 1290–1292 | 0.767 (0.726–0.806) | −0.009 (−0.040 to 0.023) | +0.005 (−0.028 to 0.038) | −0.021 (−0.050 to 0.006) | −0.041 (−0.075 to −0.009) | +0.007 (−0.005 to 0.018) |
+
+Patient-level AUC, mean of three cross-fitting repeats on the same folds and subsets as the primary arms; differences with 95% confidence intervals from 10,000 paired patient bootstrap resamples. Input: the central 50 mm of our 64-mm patch, resampled to 64^3^ voxels; on 600 LUNA25 nodules, scores from this input and the official input correlated at r = 0.978. Fine-tuning: Adam, learning rate 10^−4^, weight decay 5 × 10^−4^, batch 32, flips and 90° rotations, 10√(2120/*n*) epochs. Differences from full fine-tuning of the LIDC model at the same size ranged from −0.076 to −0.012. Two-level bootstrap differences against the unchanged model were 100 patients, −0.132 (95% CI, −0.181 to −0.085); 200 patients, −0.069 (95% CI, −0.125 to −0.019); 400 patients, −0.060 (95% CI, −0.114 to −0.009); 800 patients, −0.039 (95% CI, −0.084 to 0.004); 1290–1292 patients, −0.009 (95% CI, −0.045 to 0.027). AUC, area under the receiver operating characteristic curve; DLCS, Duke Lung Cancer Screening
+
+
+**Table S13** Secondary analysis: LUNA25 training subsets and held-out NLST test sets
+
+| Set | Patients | Cancer patients | Nodules | Malignant nodules | Epochs |
+|---|---|---|---|---|---|
+| LUNA25 5% | 106 | – | 281–372 | 12–42 | 268 |
+| LUNA25 10% | 212 | – | 574–720 | 36–75 | 190 |
+| LUNA25 25% | 530 | – | 1503–1649 | 127–159 | 120 |
+| LUNA25 50% | 1060 | – | 3015–3201 | 264–312 | 85 |
+| LUNA25 100% | 2120 | – | 6163 | 555 | 60 |
+| Held-out NLST | 648 | 347 | 2617 | 745 | – |
+| LIDC-protocol subset | 356 | – | 1938 | 66 | – |
+
+Ranges are over ten random subsets per size. NLST, National Lung Screening Trial
+
+## S3 Protocol amendments and settings of the post hoc arms
+
+The protocol (commit 98aa337) fixed the data, training settings, arms, and analyses before any training run. Amendment A1 (commit 8da03e2) set the initialization of the new output layer after smoke tests. Amendment A2 (commit f384751) followed the first results. It made the AUC of a single training run the estimand and added the unchanged (zero-shot) model as a comparator. Amendment A3 (commit f66d88f) made the DLCS learning curve the primary analysis (main text).
+
+Amendment A4 (commit e89680a) was written after all other DLCS results. It added end-to-end FMCIB fine-tuning on the same subsets and folds as the CNN arms, with the output layer initialized from the probe. Learning rates were 10^−5^ for the trunk and 10^−4^ for the output layer, with 10√(2120/*n*) epochs.
+
+Amendment A5 (commit d41f318) added full fine-tuning from the three LUNA25-trained models (Table S9a). It also added last-block and full fine-tuning from the LIDC model with a quarter of the epochs, 15√(2120/*n*), for 100 to 400 patients (Table S9b). Finally, it added a two-level bootstrap that resampled repeats and then patients (Table S10).
+
+Amendment A6 (commit 5f0dfe9) added the released baseline of the LUNA25 challenge (Peeters et al., 2026), an I3D network (Carreira and Zisserman, 2017) with 12 million parameters trained on LUNA25 outcomes. Its official input is a 64-mm cube at 1-mm spacing. We took the central 50 mm of our 64-mm patch and resampled it to 64^3^ voxels. On 600 LUNA25 nodules, scores from this input and from the official input correlated at r = 0.978. The model was used unchanged and fully fine-tuned with Adam (learning rate 10^−4^, weight decay 5 × 10^−4^), binary cross-entropy, batch size 32, mixed precision, random flips and 90° rotations, and 10√(2120/*n*) epochs (Table S12).
