@@ -91,3 +91,28 @@ Changes (decided before any DLCS training):
 4. Held-out NLST results and all LUNA25-subset analyses become secondary; the size reference there is reported with the
    annotated diameter as well. No margin-based equivalence claims; differences whose CI contains 0 are "no evidence of
    a difference".
+
+## Amendment A4 (07/12/2026, written before any FMCIB fine-tuning run; post hoc with respect to all DLCS results)
+
+Reason: blind mock reviews r5–r7 judged the conclusions limited to one compact CNN whose zero-shot AUC is below
+diameter. The user chose to add a strong public pretrained 3D model, fine-tuned end to end, on the same DLCS design.
+All DLCS results of A3 (CNN arms, FMCIB frozen probe, head retraining, diameter, Lung-RADS) were known when A4 was
+written; A4 is therefore a post hoc extension and will be labelled as such.
+
+1. Model: FMCIB foundation model (Pai et al. 2024; MONAI ResNet-50, widen factor 2, 184 M parameters; public weights
+   ~/paper_fm/weights/fmcib.torch), input the 50-mm FMCIB patch already extracted for DLCS (~/paper4/data/patches/
+   *_fmcib.npy, same orientation as the frozen-feature extraction), global-pooled 4096-d feature, linear binary head.
+2. Arm "FMCIB fine-tuned (LP-FT)": the head is initialised from the protocol FMCIB probe (StandardScaler + logistic
+   regression, C = 3e-4, class-balanced) fitted on the frozen features of the same training subset (linear probing
+   then fine-tuning); then all layers are trained. AdamW, learning rate 1e-5 (trunk) and 1e-4 (head), weight decay 1e-3,
+   batch 16, mixed precision, class-weighted cross-entropy as for the CNN arms, 1 warm-up epoch then cosine decay,
+   augmentation random flips along the three axes and random 90-degree axial rotations. Epochs
+   E = round(10 * sqrt(2120 / n)) (fewer than the CNN rule because the model is ~900 times larger; fixed a priori, not
+   tuned), last epoch used, no checkpoint selection. Seed 5r + f.
+3. Same folds (RandomState(3000+r)), same nested subsets (RandomState(4000+10r+f)), sizes 100/200/400/800/all,
+   3 repeats x 5 folds = 75 runs. Score = softmax probability of malignancy; patient score = maximum.
+4. Analysis as for the head-retraining arm: cross-fitted patient AUC (mean of 3 repeats), 10,000 paired patient
+   bootstrap resamples; differences against scratch, last-block, full fine-tuning, the FMCIB frozen probe, the zero-shot
+   LIDC model, diameter and Lung-RADS; out-of-fold combination with log diameter (Eq. 5); diameter strata. Not part of
+   the Holm family; reported as post hoc. If any run fails or diverges (training loss NaN), it is rerun once with the
+   same seed and reported.
