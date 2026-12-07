@@ -11,6 +11,7 @@ def subset(frac, seed):
     order = np.random.RandomState(1000 + seed).permutation(pats)  # nested subsets per seed
     keep = set(order[:int(round(frac * len(pats)))]); return np.where(np.isin(mt["pid"], list(keep)))[0], mt["label"].astype(int)
 def model_for(arm, seed):
+    if arm == "scratchS": arm = "scratch"  # A7: scratch with the A5 quarter-length schedule
     m, fwd0 = R.build("resclf")
     if arm == "lunafull":  # A5: source = full fine-tuning on all 2120 LUNA25 patients (binary head kept)
         m.bin_head = torch.nn.Linear(3, 2); m.load_state_dict(torch.load(f"{H}/weights/full_1.0_{seed % 3}.pt", map_location="cpu")); m = m.to(dev)

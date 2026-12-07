@@ -157,3 +157,7 @@ not part of the Holm family.
 4. Analysis as for A4/A5: cross-fitted patient AUC (mean of 3 repeats), 10,000 paired patient bootstrap resamples; pubft vs
    pubzs, vs the primary arms, zero-shot LIDC, diameter, Lung-RADS; out-of-fold combination with log diameter (Eq. 5);
    two-level bootstrap as sensitivity.
+
+## Amendment A7 (post hoc, 07/12/2026, written before its runs)
+
+Reason: internal review noted that the A5 quarter-length schedule was applied only to the fine-tuning arms, so the comparison with scratch was asymmetric. A7 adds *scratch with the quarter-length schedule* (arm scratchS: random initialization, all layers trained at 10^-3, E = round(15·sqrt(2120/n))) at 100, 200, and 400 DLCS patients, on the same folds, subsets, and seeds (3 repeats × 5 folds × 3 sizes = 45 runs). Analysis: patient-level AUC (mean of repeats, 2000/10,000 patient bootstrap) for scratchS; differences scratchS − scratch, lastS − scratchS, fullS − scratchS, scratchS − zero-shot, scratchS − diameter. No adjustment for multiplicity. Results are reported in Online Resource 1 whatever they show.
