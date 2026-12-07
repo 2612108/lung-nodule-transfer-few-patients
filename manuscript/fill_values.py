@@ -120,6 +120,7 @@ assert not any(sig(CF(a, s)["vs_size"]["8-15 mm"]) for a in ALLD for s in SZ)
 z15 = [(a, s) for a in ALLD for s in SZ if up(CF(a, s)["vs_zeroshot"][">=15 mm"])]; assert z15 == [("last", "800"), ("last", "all"), ("full", "800"), ("full", "all")], z15
 V["rZ15"] = rng([CF(a, s)["vs_zeroshot"][">=15 mm"] for a, s in z15])
 sx = [n for n in ["zeroshot", "luna_scratch", "luna_full"] + [f"cf|{a}|{s}" for a in ALLD for s in SZ] for t in ST if sig(Q[n]["vs_size"][t])]; assert sx == ["luna_scratch"], sx
+tx = [t for t in ST if sig(Q["luna_scratch"]["vs_size"][t])]; assert tx == [">=15 mm"], tx; V["lsX15"] = dci(Q["luna_scratch"]["vs_size"][">=15 mm"])
 # ---- NLST secondary (annotated diameter)
 V["sN"] = f3(p3["size_nodule"][0]); V["SN"] = f"{f3(p3['size_nodule'][0])} (95% CI, {ci(p3['size_nodule'])})"
 V["sNp"] = f"{f3(p3['size_patient'][0])} (95% CI, {ci(p3['size_patient'])})"; V["sNl"] = f3(p3["size_lidc"][0])
@@ -188,7 +189,12 @@ assert not any(up(QF[s_]["vs_size"]) or up(QF[s_]["vs_lungrads"]) or sig(QF[s_][
 V["ff100"] = f3(f1["auc"][0]); V["ffZ100"] = dci(f1["vs_zeroshot"]); V["ffP100"] = dci(f1["vs_fmcibprobe"]); V["ffL100"] = dci(f1["vs_last"])
 V["ff200"] = f3(f2["auc"][0]); V["ffAll"] = f"{f3(QF['all']['auc'][0])} ({ci(QF['all']['auc'])})"
 def table_fmft():
-    rows = ["| Patients | AUC (95% CI) | vs last-block | vs FMCIB probe | vs zero-shot | vs diameter | Combined with diameter, minus diameter |", "|---|---|---|---|---|---|---|"]
+    def dd(v): return f"{sg(v[0])} ({f3(v[1])} to {f3(v[2])})"
+    rows = ["**a** Frozen FMCIB features with a logistic probe", "", "| Patients | AUC (95% CI) | vs scratch | vs zero-shot | vs diameter |", "|---|---|---|---|---|"]
+    for s_ in SZ:
+        e = C3[f"fmcib|{s_}"]; mk2 = ",".join(x for x, k in (("a", "vs_scratch"), ("b", "vs_zeroshot"), ("c", "vs_size")) if sig(e[k]))
+        rows.append(f"| {_r(CD[s_][0])} | {f3(e['auc'][0])} ({ci(e['auc'])}){'^' + mk2 + '^' if mk2 else ''} | {dd(e['vs_scratch'])} | {dd(e['vs_zeroshot'])} | {dd(e['vs_size'])} |")
+    rows += ["", "**b** End-to-end fine-tuning (Amendment A4)", "", "| Patients | AUC (95% CI) | vs last-block | vs FMCIB probe | vs zero-shot | vs diameter | Combined with diameter, minus diameter |", "|---|---|---|---|---|---|---|"]
     def dd(v): return f"{sg(v[0])} ({f3(v[1])} to {f3(v[2])})"
     for s_ in SZ:
         e = QF[s_]; rows.append(f"| {_r(CD[s_][0])} | {f3(e['auc'][0])} ({ci(e['auc'])}) | {dd(e['vs_last'])} | {dd(e['vs_fmcibprobe'])} | {dd(e['vs_zeroshot'])} | {dd(e['vs_size'])} | {dd(e['stack_vs_size'])} |")
@@ -199,13 +205,15 @@ assert all(x > 0.9999 for x in A5["source_check"]["corr_with_stored"])
 V["lfU"] = f"{f3(A5['lunasource_auc'][0])} ({ci(A5['lunasource_auc'])})"; V["lf100"] = f3(LF["100"]["auc"][0]); V["lfS100"] = dci(LF["100"]["vs_lunasource"])
 assert dn(LF["100"]["vs_lunasource"]) and not any(sig(LF[s_]["vs_lunasource"]) for s_ in SZ[1:])
 assert not any(up(LF[s_]["vs_size"]) or up(LF[s_]["vs_lungrads"]) or sig(LF[s_]["stack_vs_size"]) for s_ in SZ)
+lfu = [s_ for s_ in SZ if up(LF[s_]["vs_full"])]; assert lfu == ["100", "400"], lfu; V["lfF"] = rng([LF[s_]["vs_full"] for s_ in lfu])
 V["lfR"] = rng([LF[s_]["vs_lunasource"] for s_ in SZ[1:]])
 g1 = [SH[f"{a}|100"]["vs_standard"] for a in ("lastS", "fullS")]; assert all(up(v) for v in g1)
 V["shG"] = f"{sg(g1[0][0])} (last-block) and {sg(g1[1][0])} (full)"
 assert not any(sig(SH[f"{a}|100"]["vs_zeroshot"]) for a in ("lastS", "fullS")) and not any(up(SH[f"{a}|{s_}"]["vs_zeroshot"]) for a in ("lastS", "fullS") for s_ in SZ[:3])
 V["shZ"] = rng([SH[f"{a}|100"]["vs_zeroshot"] for a in ("lastS", "fullS")])
 assert all(abs(SH[f"{a}|{s_}"]["vs_standard"][0]) < 0.02 for a in ("lastS", "fullS") for s_ in ("200", "400"))
-chg = [k for k, v in TL.items() if not k.endswith("auc") and sig(v) != sig(Q[f"cf|{k.split('|')[0]}|{k.split('|')[1]}"][k.split('|')[2]]["all"])]
+sig0 = lambda v: v[1] > 0 or v[2] < 0
+chg = [k for k, v in TL.items() if not k.endswith("auc") and sig0(v) != sig0(Q[f"cf|{k.split('|')[0]}|{k.split('|')[1]}"][k.split('|')[2]]["all"])]
 assert all(FAM[k]["p_holm"] >= 0.05 for k in chg if k in FAM) and all(sig(TL[k]) for k in FAM if FAM[k]["p_holm"] < 0.05 and k in TL)
 V["tlN"] = {3: "three", 4: "four", 5: "five"}.get(len(chg), str(len(chg)))
 TLCHG = chg
@@ -244,10 +252,21 @@ def table_a6():
     for s_ in SZ:
         e = PF[s_]; rows.append(f"| {_r(CD[s_][0])} | {f3(e['auc'][0])} ({ci(e['auc'])}) | {dd(e['vs_pubzs'])} | {dd(e['vs_zeroshot'])} | {dd(e['vs_size'])} | {dd(e['vs_lungrads'])} | {dd(e['stack_vs_size'])} |")
     return "\n".join(rows)
+# ---- Amendment A7 (post hoc): scratch with the quarter-length schedule
+A7 = json.load(open(f"{H}/results/summary_a7.json"))
+assert not any(up(A7[s_]["vs_scratch"]) for s_ in SZ[:3]) and all(up(A7[s_][f"{a}_vs_scratchS"]) for s_ in SZ[:3] for a in ("lastS", "fullS"))
+V["s7S"] = rng([A7[s_]["vs_scratch"] for s_ in SZ[:3]]); V["s7G"] = rng([A7[s_][f"{a}_vs_scratchS"] for s_ in SZ[:3] for a in ("lastS", "fullS")])
+def table_a7():
+    def dd(v): return f"{sg(v[0])} ({f3(v[1])} to {f3(v[2])})"
+    rows = ["| Patients | Short-schedule scratch, AUC (95% CI) | vs standard scratch | Short last-block minus short scratch | Short full minus short scratch | vs zero-shot | vs diameter |", "|---|---|---|---|---|---|---|"]
+    for s_ in SZ[:3]:
+        e = A7[s_]; rows.append(f"| {s_} | {f3(e['auc'][0])} ({ci(e['auc'])}) | {dd(e['vs_scratch'])} | {dd(e['lastS_vs_scratchS'])} | {dd(e['fullS_vs_scratchS'])} | {dd(e['vs_zeroshot'])} | {dd(e['vs_size'])} |")
+    return "\n".join(rows)
 # ---- r9: within-Lung-RADS CIs (summary_r9)
 W9 = json.load(open(f"{H}/results/summary_r9.json")); w4 = W9["4B/4X"]
 s4 = [k for k in ("scratch|all", "full|all", "fmcib|all") if sig(w4[k + "|vs_size"]) and up(w4[k + "|vs_size"])]; assert len(s4) == 3
 assert not any(up(w4[k]) for k in w4 if k.endswith("|vs_size") and k[:-8] not in s4)
+w2 = W9["2"]; d2 = [k for k in w2 if k.endswith("|vs_size") and sig(w2[k])]; assert d2 == ["last|all|vs_size"], d2; V["lr2"] = dci(w2["last|all|vs_size"])
 V["n4B"] = f"{w4['n']} patients, {w4['cancers']} with cancer"; V["r4B"] = rng([w4[k + "|vs_size"] for k in s4])
 #V["shR"] = rng([SH[f"{a}|{s_}"]["vs_standard"] for a in ("lastS", "fullS") for s_ in ("200", "400")])
 def runrange(k): x = d[k]["nlst_runs"]; return f"{min(x):.2f} to {max(x):.2f}"
@@ -338,10 +357,6 @@ def table2():
         for i, s_ in enumerate(SZ):
             e = CF(a, s_); n = f"{_r(CD[s_][0])}"
             rows.append(f"| {nm if i == 0 else ''} | {n} | {f3(e['all'][0])} ({ci(e['all'])}){mk(e, a)} | {dd(e['vs_scratch']['all']) if a in FTD else '–'} | {dd(e['vs_zeroshot']['all'])} | {dd(e['vs_size']['all'])} |")
-    for i, s_ in enumerate(SZ):
-        e = C3[f"fmcib|{s_}"]; m_ = "".join(x for x, k in (("b", "vs_zeroshot"), ("c", "vs_size")) if sig(e[k]))
-        mk2 = (",".join((["a"] if sig(e["vs_scratch"]) else []) + list(m_)))
-        rows.append(f"| {'FMCIB probe^f^' if i == 0 else ''} | {_r(CD[s_][0])} | {f3(e['auc'][0])} ({ci(e['auc'])}){'^' + mk2 + '^' if mk2 else ''} | {dd(e['vs_scratch'])} | {dd(e['vs_zeroshot'])} | {dd(e['vs_size'])} |")
     return "\n".join(rows)
 def table_strata():
     rows = ["| Arm | Patients | Below 8 mm | 8 to <15 mm | 15 mm or more |", "|---|---|---|---|---|"]
@@ -419,7 +434,7 @@ s = re.sub(r"\{\{([^}]+)\}\}", tok, s)
 assert "{{" not in s
 s = s.replace("<!--REFERENCES-->", "<!--REFERENCES-->\n" + "\n".join(f"{i + 1}. {R[k]}" for i, k in enumerate(order)) + "\n<!--ENDREFS-->")
 open(f"{M}/manuscript_filled.md", "w").write(s)
-e = open(f"{M}/esm_src.md").read().replace("{{TABLES1}}", table_strata()).replace("{{TABLES2}}", table_nlst()).replace("{{TABLE3}}", table3()).replace("{{TABLE4}}", table4()).replace("{{TABLES5}}", table_lr()).replace("{{TABLES6}}", table_holm()).replace("{{TABLES7}}", table_head()).replace("{{TABLES8}}", table_fmft()).replace("{{TABLES9}}", table_a5()).replace("{{TABLES10}}", table_tl()).replace("{{TABLES11}}", table_s11()).replace("{{TABLES12}}", table_a6())
+e = open(f"{M}/esm_src.md").read().replace("{{TABLES1}}", table_strata()).replace("{{TABLES2}}", table_nlst()).replace("{{TABLE3}}", table3()).replace("{{TABLE4}}", table4()).replace("{{TABLES5}}", table_lr()).replace("{{TABLES6}}", table_holm()).replace("{{TABLES7}}", table_head()).replace("{{TABLES8}}", table_fmft()).replace("{{TABLES9}}", table_a5()).replace("{{TABLES9C}}", table_a7()).replace("{{TABLES10}}", table_tl()).replace("{{TABLES11}}", table_s11()).replace("{{TABLES12}}", table_a6())
 e = re.sub(r"\{\{([^}]+)\}\}", tok, e); assert "{{" not in e
 hdr = ("# Online Resource 1\n\n**Fine-tuning a compact pretrained lung nodule model at a new screening site: comparison with the unchanged model and nodule size**\n\n"
        "Biomedical Engineering Letters. Quang-Tuyen Lai, Thanh-Nghia Nguyen. Corresponding author: nghiant@hcmute.edu.vn\n\n")

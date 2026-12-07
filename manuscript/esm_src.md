@@ -59,20 +59,26 @@ Differences in patient-level AUC with 95% confidence intervals and two-sided p-v
 Patient-level AUC, mean of three cross-fitting repeats on the same folds and subsets as the primary arms; differences with 95% confidence intervals from 10,000 paired patient bootstrap resamples. Last column: out-of-fold logistic combination with log diameter (Eq. 5) minus diameter alone. AUC, area under the receiver operating characteristic curve; DLCS, Duke Lung Cancer Screening
 
 
-**Table S8** Post hoc: end-to-end fine-tuning of the FMCIB foundation model on DLCS (Amendment A4)
+**Table S8** Post hoc: the FMCIB foundation model on DLCS, (a) frozen features with a logistic probe and (b) end-to-end fine-tuning (Amendment A4)
 
 {{TABLES8}}
 
-Patient-level AUC, mean of three cross-fitting repeats on the same folds and subsets as the primary arms; differences with 95% confidence intervals from 10,000 paired patient bootstrap resamples. FMCIB probe: frozen features with logistic regression. Last column: out-of-fold logistic combination with log diameter (Eq. 5) minus diameter alone. AUC, area under the receiver operating characteristic curve; DLCS, Duke Lung Cancer Screening; FMCIB, foundation model for cancer imaging biomarkers
+Patient-level AUC, mean of three cross-fitting repeats on the same folds and subsets as the primary arms; differences with 95% confidence intervals from 10,000 paired patient bootstrap resamples. FMCIB probe: frozen features with logistic regression. ^a^ Differs from scratch at the same size; ^b^ differs from the zero-shot model; ^c^ differs from diameter (95% CI of the paired difference excludes 0). Last column: out-of-fold logistic combination with log diameter (Eq. 5) minus diameter alone. AUC, area under the receiver operating characteristic curve; DLCS, Duke Lung Cancer Screening; FMCIB, foundation model for cancer imaging biomarkers
 
 
-**Table S9** Post hoc (Amendment A5): (a) full fine-tuning on DLCS starting from the three models trained on all 2120 LUNA25 patients; (b) last-block and full fine-tuning from the LIDC model with a quarter of the epochs, E = round(15√(2120/n))
+**Table S9** Post hoc (Amendment A5): (a) full fine-tuning on DLCS starting from the three models trained on all 2120 LUNA25 patients; (b) last-block and full fine-tuning from the LIDC model with a quarter of the epochs, E = round(15√(2120/n)); (c) scratch with the same schedule (Amendment A7)
 
 **a** Fine-tuning from the LUNA25-trained models
 
 {{TABLES9}}
 
 Patient-level AUC, mean of three cross-fitting repeats on the same folds and subsets as the primary arms; differences with 95% confidence intervals from 10,000 paired patient bootstrap resamples. The unchanged LUNA25 models are the three source models (runs with seeds 0 to 2 of the ten secondary-analysis full fine-tuning runs) without DLCS training (retrained with saved weights; their DLCS scores matched the stored secondary-analysis runs, r = 1.000). AUC, area under the receiver operating characteristic curve; DLCS, Duke Lung Cancer Screening
+
+**c** Scratch with the quarter-length schedule (Amendment A7)
+
+{{TABLES9C}}
+
+Short: quarter-length schedule, E = round(15√(2120/n)). Patient-level AUC, mean of three cross-fitting repeats; differences with 95% confidence intervals from 10,000 paired patient bootstrap resamples. AUC, area under the receiver operating characteristic curve
 
 **Table S10** Primary comparisons with a two-level bootstrap (Amendment A5)
 
@@ -111,6 +117,6 @@ The protocol (commit 98aa337) fixed the data, training settings, arms, and analy
 
 Amendment A4 (commit e89680a) was written after all other DLCS results. It added end-to-end FMCIB fine-tuning on the same subsets and folds as the CNN arms, with the output layer initialized from the probe. Learning rates were 10^−5^ for the trunk and 10^−4^ for the output layer, with 10√(2120/*n*) epochs.
 
-Amendment A5 (commit d41f318) added full fine-tuning from the three LUNA25-trained models (Table S9a). It also added last-block and full fine-tuning from the LIDC model with a quarter of the epochs, 15√(2120/*n*), for 100 to 400 patients (Table S9b). Finally, it added a two-level bootstrap that resampled repeats and then patients (Table S10).
+Amendment A5 (commit d41f318) added full fine-tuning from the three LUNA25-trained models (Table S9a). It also added last-block and full fine-tuning from the LIDC model with a quarter of the epochs, 15√(2120/*n*), for 100 to 400 patients (Table S9b). Finally, it added a two-level bootstrap that resampled repeats and then patients (Table S10). Amendment A7 (commit ba132dc) gave scratch the same quarter-length schedule at 100 to 400 patients, so that the schedule comparison was symmetric (Table S9c).
 
 Amendment A6 (commit 5f0dfe9) added the released baseline of the LUNA25 challenge (Peeters et al., 2026), an I3D network (Carreira and Zisserman, 2017) with 12 million parameters trained on LUNA25 outcomes. Its official input is a 64-mm cube at 1-mm spacing. We took the central 50 mm of our 64-mm patch and resampled it to 64^3^ voxels. On 600 LUNA25 nodules, scores from this input and from the official input correlated at r = {{pbR}}. The model was used unchanged and fully fine-tuned with Adam (learning rate 10^−4^, weight decay 5 × 10^−4^), binary cross-entropy, batch size 32, mixed precision, random flips and 90° rotations, and 10√(2120/*n*) epochs (Table S12).

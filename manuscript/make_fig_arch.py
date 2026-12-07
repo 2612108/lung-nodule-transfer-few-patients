@@ -29,15 +29,15 @@ ax.text(1, 64.5, "b", fontsize=9, fontweight="bold");
 cols = ["Early layers", "Last block", "Fully connected", "Start weights", "DLCS runs"]
 rows = [("Scratch", ["R", "R", "R"], "random", "75"), ("Head retraining*", ["F", "F", "T"], "LIDC", "75"),
         ("Last-block fine-tuning", ["F", "T", "T"], "LIDC", "75"), ("Full fine-tuning", ["T", "T", "T"], "LIDC", "75"),
-        ("Full, from LUNA25 model*", ["T", "T", "T"], "LUNA25", "75"), ("Short schedule (¼ epochs)*", ["F/T", "T", "T"], "LIDC", "90"),
+        ("Full, from LUNA25 model*", ["T", "T", "T"], "LUNA25", "75"), ("Short schedule (¼ epochs)*", ["F/T", "T", "T"], "LIDC", "90"), ("Scratch, short schedule*", ["R", "R", "R"], "random", "45"),
         ("FMCIB fine-tuning*", ["T", "T", "T"], "FMCIB", "75"), ("LUNA25 challenge model (I3D)*", ["T", "T", "T"], "LUNA25", "75")]
 cx = [32, 45, 58, 72, 85]; y0 = 60
 for j, c in enumerate(cols): ax.text(cx[j], y0, c, ha="center", fontsize=6.8, fontweight="bold")
 for i, (nm, cells, sw, n) in enumerate(rows):
-    y = y0 - 3.9 * (i + 1); ax.text(3, y, nm, va="center", fontsize=6.8)
+    y = y0 - 3.5 * (i + 1); ax.text(3, y, nm, va="center", fontsize=6.8)
     for j, v in enumerate(cells):
         fc, ht, lab = {"T": ("#bdbdbd", None, "trained"), "F": ("white", None, "frozen"), "R": ("white", "////", "trained"), "F/T": ("#e6e6e6", None, "as last/full")}[v]
-        ax.add_patch(Rectangle((cx[j] - 5.6, y - 1.7), 11.2, 3.4, fc=fc, ec="k", lw=0.5, hatch=ht))
+        ax.add_patch(Rectangle((cx[j] - 5.6, y - 1.5), 11.2, 3.0, fc=fc, ec="k", lw=0.5, hatch=ht))
         ax.text(cx[j], y, lab, ha="center", va="center", fontsize=6.3, bbox=dict(fc="white", ec="none", pad=0.4) if ht else None)
     ax.text(cx[3], y, sw, ha="center", va="center", fontsize=6.5); ax.text(cx[4], y, n, ha="center", va="center", fontsize=6.5)
 # (c) procedure

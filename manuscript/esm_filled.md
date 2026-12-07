@@ -191,7 +191,19 @@ Differences in patient-level AUC with 95% confidence intervals and two-sided p-v
 Patient-level AUC, mean of three cross-fitting repeats on the same folds and subsets as the primary arms; differences with 95% confidence intervals from 10,000 paired patient bootstrap resamples. Last column: out-of-fold logistic combination with log diameter (Eq. 5) minus diameter alone. AUC, area under the receiver operating characteristic curve; DLCS, Duke Lung Cancer Screening
 
 
-**Table S8** Post hoc: end-to-end fine-tuning of the FMCIB foundation model on DLCS (Amendment A4)
+**Table S8** Post hoc: the FMCIB foundation model on DLCS, (a) frozen features with a logistic probe and (b) end-to-end fine-tuning (Amendment A4)
+
+**a** Frozen FMCIB features with a logistic probe
+
+| Patients | AUC (95% CI) | vs scratch | vs zero-shot | vs diameter |
+|---|---|---|---|---|
+| 100 | 0.716 (0.680–0.751)^a,b,c^ | +0.078 (0.042 to 0.112) | −0.046 (−0.083 to −0.007) | −0.072 (−0.109 to −0.037) |
+| 200 | 0.769 (0.731–0.806)^a^ | +0.055 (0.023 to 0.088) | +0.007 (−0.030 to 0.046) | −0.020 (−0.056 to 0.017) |
+| 400 | 0.781 (0.740–0.819) | +0.028 (−0.005 to 0.061) | +0.018 (−0.018 to 0.057) | −0.008 (−0.044 to 0.027) |
+| 800 | 0.778 (0.734–0.820) | +0.008 (−0.025 to 0.041) | +0.016 (−0.021 to 0.055) | −0.011 (−0.046 to 0.024) |
+| 1290–1292 | 0.777 (0.733–0.819) | −0.011 (−0.042 to 0.020) | +0.015 (−0.022 to 0.054) | −0.012 (−0.046 to 0.022) |
+
+**b** End-to-end fine-tuning (Amendment A4)
 
 | Patients | AUC (95% CI) | vs last-block | vs FMCIB probe | vs zero-shot | vs diameter | Combined with diameter, minus diameter |
 |---|---|---|---|---|---|---|
@@ -201,10 +213,10 @@ Patient-level AUC, mean of three cross-fitting repeats on the same folds and sub
 | 800 | 0.755 (0.713–0.795) | −0.019 (−0.049 to 0.011) | −0.023 (−0.051 to 0.005) | −0.007 (−0.041 to 0.028) | −0.033 (−0.066 to −0.001) | +0.002 (−0.016 to 0.019) |
 | 1290–1292 | 0.776 (0.734–0.817) | +0.002 (−0.025 to 0.029) | −0.001 (−0.028 to 0.027) | +0.014 (−0.018 to 0.047) | −0.012 (−0.044 to 0.018) | +0.007 (−0.013 to 0.024) |
 
-Patient-level AUC, mean of three cross-fitting repeats on the same folds and subsets as the primary arms; differences with 95% confidence intervals from 10,000 paired patient bootstrap resamples. FMCIB probe: frozen features with logistic regression. Last column: out-of-fold logistic combination with log diameter (Eq. 5) minus diameter alone. AUC, area under the receiver operating characteristic curve; DLCS, Duke Lung Cancer Screening; FMCIB, foundation model for cancer imaging biomarkers
+Patient-level AUC, mean of three cross-fitting repeats on the same folds and subsets as the primary arms; differences with 95% confidence intervals from 10,000 paired patient bootstrap resamples. FMCIB probe: frozen features with logistic regression. ^a^ Differs from scratch at the same size; ^b^ differs from the zero-shot model; ^c^ differs from diameter (95% CI of the paired difference excludes 0). Last column: out-of-fold logistic combination with log diameter (Eq. 5) minus diameter alone. AUC, area under the receiver operating characteristic curve; DLCS, Duke Lung Cancer Screening; FMCIB, foundation model for cancer imaging biomarkers
 
 
-**Table S9** Post hoc (Amendment A5): (a) full fine-tuning on DLCS starting from the three models trained on all 2120 LUNA25 patients; (b) last-block and full fine-tuning from the LIDC model with a quarter of the epochs, E = round(15√(2120/n))
+**Table S9** Post hoc (Amendment A5): (a) full fine-tuning on DLCS starting from the three models trained on all 2120 LUNA25 patients; (b) last-block and full fine-tuning from the LIDC model with a quarter of the epochs, E = round(15√(2120/n)); (c) scratch with the same schedule (Amendment A7)
 
 **a** Fine-tuning from the LUNA25-trained models
 
@@ -229,6 +241,16 @@ Patient-level AUC, mean of three cross-fitting repeats on the same folds and sub
 
 Patient-level AUC, mean of three cross-fitting repeats on the same folds and subsets as the primary arms; differences with 95% confidence intervals from 10,000 paired patient bootstrap resamples. The unchanged LUNA25 models are the three source models (runs with seeds 0 to 2 of the ten secondary-analysis full fine-tuning runs) without DLCS training (retrained with saved weights; their DLCS scores matched the stored secondary-analysis runs, r = 1.000). AUC, area under the receiver operating characteristic curve; DLCS, Duke Lung Cancer Screening
 
+**c** Scratch with the quarter-length schedule (Amendment A7)
+
+| Patients | Short-schedule scratch, AUC (95% CI) | vs standard scratch | Short last-block minus short scratch | Short full minus short scratch | vs zero-shot | vs diameter |
+|---|---|---|---|---|---|---|
+| 100 | 0.632 (0.597–0.666) | −0.007 (−0.031 to 0.018) | +0.123 (0.089 to 0.157) | +0.112 (0.079 to 0.146) | −0.130 (−0.168 to −0.091) | −0.157 (−0.195 to −0.118) |
+| 200 | 0.689 (0.653–0.724) | −0.025 (−0.048 to −0.001) | +0.081 (0.045 to 0.116) | +0.079 (0.045 to 0.113) | −0.073 (−0.113 to −0.033) | −0.100 (−0.134 to −0.065) |
+| 400 | 0.709 (0.672–0.746) | −0.044 (−0.068 to −0.019) | +0.056 (0.022 to 0.091) | +0.056 (0.022 to 0.089) | −0.053 (−0.089 to −0.016) | −0.079 (−0.112 to −0.048) |
+
+Short: quarter-length schedule, E = round(15√(2120/n)). Patient-level AUC, mean of three cross-fitting repeats; differences with 95% confidence intervals from 10,000 paired patient bootstrap resamples. AUC, area under the receiver operating characteristic curve
+
 **Table S10** Primary comparisons with a two-level bootstrap (Amendment A5)
 
 | Comparison | Patients | Patient bootstrap (Table 2) | Two-level bootstrap |
@@ -251,7 +273,7 @@ Patient-level AUC, mean of three cross-fitting repeats on the same folds and sub
 | Last-block vs zero-shot | 400 | +0.005 (−0.013 to 0.023) | +0.005 (−0.016 to 0.029) |
 | Full vs scratch | 400 | +0.009 (−0.016 to 0.034) | +0.009 (−0.030 to 0.046) |
 | Full vs zero-shot | 400 | −0.001 (−0.022 to 0.023) | −0.001 (−0.028 to 0.029) |
-| Scratch vs diameter | 400 | −0.036 (−0.068 to −0.003) | −0.036 (−0.074 to −0.0003) ^d^ |
+| Scratch vs diameter | 400 | −0.036 (−0.068 to −0.003) | −0.036 (−0.074 to −0.0003) |
 | Last-block vs diameter | 400 | −0.022 (−0.049 to 0.004) | −0.022 (−0.051 to 0.006) |
 | Full vs diameter | 400 | −0.027 (−0.055 to −0.001) | −0.027 (−0.061 to 0.004) ^d^ |
 | Last-block vs scratch | 800 | +0.004 (−0.017 to 0.026) | +0.004 (−0.021 to 0.029) |
@@ -334,6 +356,6 @@ The protocol (commit 98aa337) fixed the data, training settings, arms, and analy
 
 Amendment A4 (commit e89680a) was written after all other DLCS results. It added end-to-end FMCIB fine-tuning on the same subsets and folds as the CNN arms, with the output layer initialized from the probe. Learning rates were 10^−5^ for the trunk and 10^−4^ for the output layer, with 10√(2120/*n*) epochs.
 
-Amendment A5 (commit d41f318) added full fine-tuning from the three LUNA25-trained models (Table S9a). It also added last-block and full fine-tuning from the LIDC model with a quarter of the epochs, 15√(2120/*n*), for 100 to 400 patients (Table S9b). Finally, it added a two-level bootstrap that resampled repeats and then patients (Table S10).
+Amendment A5 (commit d41f318) added full fine-tuning from the three LUNA25-trained models (Table S9a). It also added last-block and full fine-tuning from the LIDC model with a quarter of the epochs, 15√(2120/*n*), for 100 to 400 patients (Table S9b). Finally, it added a two-level bootstrap that resampled repeats and then patients (Table S10). Amendment A7 (commit ba132dc) gave scratch the same quarter-length schedule at 100 to 400 patients, so that the schedule comparison was symmetric (Table S9c).
 
 Amendment A6 (commit 5f0dfe9) added the released baseline of the LUNA25 challenge (Peeters et al., 2026), an I3D network (Carreira and Zisserman, 2017) with 12 million parameters trained on LUNA25 outcomes. Its official input is a 64-mm cube at 1-mm spacing. We took the central 50 mm of our 64-mm patch and resampled it to 64^3^ voxels. On 600 LUNA25 nodules, scores from this input and from the official input correlated at r = 0.978. The model was used unchanged and fully fine-tuned with Adam (learning rate 10^−4^, weight decay 5 × 10^−4^), binary cross-entropy, batch size 32, mixed precision, random flips and 90° rotations, and 10√(2120/*n*) epochs (Table S12).
