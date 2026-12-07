@@ -129,6 +129,10 @@ V["minGap"] = f"{gap:.3f}"; assert all(dn(v["nodule"]) and dn(v["patient"]) for 
 
 # ---- r4 follow-up (summary_dlcs2): Lung-RADS, Holm, within-fold, repeat SD, A1 zero-shot
 FAM = Q3["family"]; V["nFam"] = len(FAM); assert len(FAM) == 35
+# raw bootstrap p with the (b + 1)/(B + 1) correction (B = 10,000): never below 2/10001; Holm recomputed
+for k in FAM: FAM[k]["p"] = min(1.0, max(FAM[k]["p"], 2 / 10001))
+_mx = 0.0
+for i, k in enumerate(sorted(FAM, key=lambda k: FAM[k]["p"])): _mx = max(_mx, min(1.0, (len(FAM) - i) * FAM[k]["p"])); FAM[k]["p_holm"] = _mx
 def ph(k): return FAM[k]["p_holm"]
 holm_sig = sorted(k for k in FAM if ph(k) < 0.05)
 assert holm_sig == sorted(["last|100|vs_scratch", "full|100|vs_scratch", "last|200|vs_scratch", "scratch|100|vs_size", "scratch|200|vs_size", "full|100|vs_size", "last|100|vs_size"]), holm_sig
@@ -262,6 +266,10 @@ def table_a7():
     for s_ in SZ[:3]:
         e = A7[s_]; rows.append(f"| {s_} | {f3(e['auc'][0])} ({ci(e['auc'])}) | {dd(e['vs_scratch'])} | {dd(e['lastS_vs_scratchS'])} | {dd(e['fullS_vs_scratchS'])} | {dd(e['vs_zeroshot'])} | {dd(e['vs_size'])} |")
     return "\n".join(rows)
+SC = json.load(open(f"{H}/results/summary_sizecorr.json"))
+assert SC["scratch|100"] < SC["scratch|all"] and max(SC[f"{a}|all"] for a in ("scratch", "last", "full")) > 0.6
+V["rhoS"] = f"{SC['scratch|100']:.2f} with 100 patients to {SC['scratch|all']:.2f} with all"; V["rhoF"] = f"{max(SC[f'{a}|{s_}'] for a in ('last', 'full') for s_ in SZ):.2f}"; V["rhoZ"] = f"{SC['zeroshot']:.2f}"
+assert all(dn(PF[s_]["vs_pubzs"]) for s_ in SZ[:4])
 # ---- r9: within-Lung-RADS CIs (summary_r9)
 W9 = json.load(open(f"{H}/results/summary_r9.json")); w4 = W9["4B/4X"]
 s4 = [k for k in ("scratch|all", "full|all", "fmcib|all") if sig(w4[k + "|vs_size"]) and up(w4[k + "|vs_size"])]; assert len(s4) == 3
@@ -321,7 +329,7 @@ def tok(m):
         if k == "qs2": return f3(e["8-15 mm"][0])
         if k == "qXs3": return dci(e["vs_size"][">=15 mm"])
     if k == "rep": x = Q["repeat_aucs"][a]; return f"{min(x):.3f} to {max(x):.3f}"
-    if k == "pH": v = FAM[a]["p_holm"]; return "Holm-adjusted p < 0.001" if v < 0.001 else f"Holm-adjusted p = {v:.2f}" if v >= 0.01 else f"Holm-adjusted p = {v:.3f}"
+    if k == "pH": v = FAM[a]["p_holm"]; return "Holm-adjusted p < 0.01" if v < 0.01 else f"Holm-adjusted p = {v:.2f}" if v >= 0.01 else f"Holm-adjusted p = {v:.3f}"
     raise KeyError(t)
 def table_nlst():
     rows = ["| Arm | Patients | Held-out NLST AUC (95% CI) | SD | LIDC-protocol subset AUC (95% CI) | DLCS AUC (95% CI) |", "|---|---|---|---|---|---|"]
@@ -434,7 +442,7 @@ s = re.sub(r"\{\{([^}]+)\}\}", tok, s)
 assert "{{" not in s
 s = s.replace("<!--REFERENCES-->", "<!--REFERENCES-->\n" + "\n".join(f"{i + 1}. {R[k]}" for i, k in enumerate(order)) + "\n<!--ENDREFS-->")
 open(f"{M}/manuscript_filled.md", "w").write(s)
-e = open(f"{M}/esm_src.md").read().replace("{{TABLES1}}", table_strata()).replace("{{TABLES2}}", table_nlst()).replace("{{TABLE3}}", table3()).replace("{{TABLE4}}", table4()).replace("{{TABLES5}}", table_lr()).replace("{{TABLES6}}", table_holm()).replace("{{TABLES7}}", table_head()).replace("{{TABLES8}}", table_fmft()).replace("{{TABLES9}}", table_a5()).replace("{{TABLES9C}}", table_a7()).replace("{{TABLES10}}", table_tl()).replace("{{TABLES11}}", table_s11()).replace("{{TABLES12}}", table_a6())
+e = open(f"{M}/esm_src.md").read().replace("{{TABLES1}}", table_strata()).replace("{{TABLES2}}", table_nlst()).replace("{{TABLE3}}", table3()).replace("{{TABLE4}}", table4()).replace("{{TABLES5}}", table_lr()).replace("{{TABLES6}}", table_holm()).replace("{{TABLES7}}", table_head()).replace("{{TABLES8}}", table_fmft()).replace("{{TABLES9}}", table_a5()).replace("{{TABLES9C}}", table_a7()).replace("{{TABLES10}}", table_tl()).replace("{{TABLES11}}", table_s11()).replace("{{TABLES12}}", table_a6()).replace("{{ESMREFS}}", "\n\n".join(sorted(R[k] for k in ("luna25img", "luna25ann", "luna25ch", "idc", "nlstds", "sybil", "sybilds", "nlstseg", "lidcnlst", "fmcib", "claim", "i3d"))))
 e = re.sub(r"\{\{([^}]+)\}\}", tok, e); assert "{{" not in e
 hdr = ("# Online Resource 1\n\n**Fine-tuning a compact pretrained lung nodule model at a new screening site: comparison with the unchanged model and nodule size**\n\n"
        "Biomedical Engineering Letters. Quang-Tuyen Lai, Thanh-Nghia Nguyen. Corresponding author: nghiant@hcmute.edu.vn\n\n")

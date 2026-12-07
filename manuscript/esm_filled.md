@@ -139,12 +139,12 @@ Column headers give the category (patients; cancers). AUC with patient bootstrap
 
 | Comparison | Difference (95% CI) | Raw p | Holm-adjusted p |
 |---|---|---|---|
-| Last-block, 100 patients, minus scratch | +0.098 (0.063 to 0.133) | <0.001 | <0.001 |
-| Full, 100 patients, minus scratch | +0.081 (0.051 to 0.112) | <0.001 | <0.001 |
-| Scratch, 100 patients, minus diameter | −0.150 (−0.193 to −0.106) | <0.001 | <0.001 |
-| Full, 100 patients, minus diameter | −0.069 (−0.104 to −0.034) | <0.001 | <0.001 |
-| Last-block, 200 patients, minus scratch | +0.056 (0.026 to 0.085) | <0.001 | <0.001 |
-| Scratch, 200 patients, minus diameter | −0.075 (−0.110 to −0.040) | <0.001 | 0.006 |
+| Last-block, 100 patients, minus scratch | +0.098 (0.063 to 0.133) | <0.001 | 0.007 |
+| Full, 100 patients, minus scratch | +0.081 (0.051 to 0.112) | <0.001 | 0.007 |
+| Scratch, 100 patients, minus diameter | −0.150 (−0.193 to −0.106) | <0.001 | 0.007 |
+| Full, 100 patients, minus diameter | −0.069 (−0.104 to −0.034) | <0.001 | 0.007 |
+| Last-block, 200 patients, minus scratch | +0.056 (0.026 to 0.085) | <0.001 | 0.007 |
+| Scratch, 200 patients, minus diameter | −0.075 (−0.110 to −0.040) | <0.001 | 0.007 |
 | Last-block, 100 patients, minus diameter | −0.052 (−0.085 to −0.021) | 0.001 | 0.041 |
 | Full, 200 patients, minus scratch | +0.040 (0.012 to 0.067) | 0.004 | 0.112 |
 | Full, 100 patients, minus zero-shot | −0.043 (−0.072 to −0.012) | 0.005 | 0.140 |
@@ -359,3 +359,29 @@ Amendment A4 (commit e89680a) was written after all other DLCS results. It added
 Amendment A5 (commit d41f318) added full fine-tuning from the three LUNA25-trained models (Table S9a). It also added last-block and full fine-tuning from the LIDC model with a quarter of the epochs, 15√(2120/*n*), for 100 to 400 patients (Table S9b). Finally, it added a two-level bootstrap that resampled repeats and then patients (Table S10). Amendment A7 (commit ba132dc) gave scratch the same quarter-length schedule at 100 to 400 patients, so that the schedule comparison was symmetric (Table S9c).
 
 Amendment A6 (commit 5f0dfe9) added the released baseline of the LUNA25 challenge (Peeters et al., 2026), an I3D network (Carreira and Zisserman, 2017) with 12 million parameters trained on LUNA25 outcomes. Its official input is a 64-mm cube at 1-mm spacing. We took the central 50 mm of our 64-mm patch and resampled it to 64^3^ voxels. On 600 LUNA25 nodules, scores from this input and from the official input correlated at r = 0.978. The model was used unchanged and fully fine-tuned with Adam (learning rate 10^−4^, weight decay 5 × 10^−4^), binary cross-entropy, batch size 32, mixed precision, random flips and 90° rotations, and 10√(2120/*n*) epochs (Table S12).
+
+## References
+
+Carreira J, Zisserman A. Quo Vadis, Action Recognition? A New Model and the Kinetics Dataset. In: 2017 IEEE Conference on Computer Vision and Pattern Recognition (CVPR). 2017. p. 4724-4733. https://doi.org/10.1109/CVPR.2017.502
+
+Fedorov A, Longabaugh WJR, Pot D, Clunie DA, Pieper SD, Gibbs DL, et al. National Cancer Institute Imaging Data Commons: Toward Transparency, Reproducibility, and Scalability in Imaging Artificial Intelligence. Radiographics. 2023;43:e230180. https://doi.org/10.1148/rg.230180
+
+Krishnaswamy D, Clunie DA, Fedorov A. NLST-Sybil: Expert annotations of tumor regions in the NLST CT images [dataset]. Zenodo; 2025. https://doi.org/10.5281/zenodo.15643334
+
+Krishnaswamy D, Clunie DA, Fedorov A. NLSTSeg: Expert lesion segmentations and radiomics features for NLST CT images [dataset]. Zenodo; 2025. https://doi.org/10.5281/zenodo.17362624
+
+Mikhael PG, Wohlwend J, Yala A, Karstens L, Xiang J, Takigami AK, et al. Sybil: A Validated Deep Learning Model to Predict Future Lung Cancer Risk From a Single Low-Dose Chest Computed Tomography. J Clin Oncol. 2023;41:2191-2200. https://doi.org/10.1200/JCO.22.01345
+
+National Lung Screening Trial Research Team. National Lung Screening Trial (NLST) [dataset]. The Cancer Imaging Archive; 2013. https://doi.org/10.7937/TCIA.HMQ8-J677
+
+Pai S, Bontempi D, Hadzic I, Prudente V, Sokač M, Chaunzwa TL, et al. Foundation model for cancer imaging biomarkers. Nat Mach Intell. 2024;6:354-367. https://doi.org/10.1038/s42256-024-00807-9
+
+Peeters D, Obreja B, Antonissen N, Jacobs C. The LUNA25 Challenge: Public Training and Development set - Annotation Data [dataset]. Zenodo; 2025. https://doi.org/10.5281/zenodo.14673658
+
+Peeters D, Obreja B, Antonissen N, Jacobs C. The LUNA25 Challenge: Public Training and Development set - Imaging Data [dataset]. Zenodo; 2025. https://doi.org/10.5281/zenodo.14223624
+
+Peeters D, Obreja B, Antonissen N, Saghir Z, Pastorino U, Silva M, et al. Benchmarking of AI and Radiologists for Indeterminate Lung Nodule Malignancy Risk Estimation at Screening CT: The LUNA25 Challenge. Radiol Artif Intell. 2026;8:e260179. https://doi.org/10.1148/ryai.260179
+
+Renoust B, Baudot P, Voyton CM, Chikbouni D, Foriel T, Haddou Y, et al. LIDC-IDRI-like Multi-Reader annotations of lung nodules on NLST CT scans (LIDC-annot-NLST501) [dataset]. The Cancer Imaging Archive; 2026. https://doi.org/10.7937/Y2DX-E334
+
+Tejani AS, Klontzas ME, Gatti AA, Mongan JT, Moy L, Park SH, et al. Checklist for Artificial Intelligence in Medical Imaging (CLAIM): 2024 Update. Radiol Artif Intell. 2024;6:e240300. https://doi.org/10.1148/ryai.240300
