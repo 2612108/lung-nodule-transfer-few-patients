@@ -13,7 +13,7 @@ def box(x, y, w, h, t, fc="white", fs=6.6, hatch=None, lw=0.7, bold=False):
     ax.text(x + w / 2, y + h / 2, t, ha="center", va="center", fontsize=fs, linespacing=1.25, fontweight="bold" if bold else "normal")
 def arr(x1, y1, x2, y2): ax.add_patch(FancyArrowPatch((x1, y1), (x2, y2), arrowstyle="-|>", mutation_scale=7, lw=0.7, color="k"))
 # (a) network
-ax.text(1, 89.5, "a", fontsize=9, fontweight="bold"); ax.text(4, 89.5, "Compact 3D CNN (0.21 M parameters); input 32 × 32 × 32 mm, 1-mm voxels", fontsize=7.5)
+ax.text(1, 89.5, "a", fontsize=9, fontweight="bold"); 
 B = [("Input\n32³", 0), ("Conv 3³, 16\nBN, ReLU\nmax pool → 16³", 1), ("Residual block\n32 ch\nmax pool → 8³", 2), ("Residual block\n64 ch\nmax pool → 4³", 3),
      ("Global avg\npool, 64", 4), ("FC 64→32\ndropout 0.4", 5), ("3-class head\n(LIDC rating)", 6), ("Binary layer\n3→2 (A1 init.)", 7)]
 X0, W, G = 1.5, 10.6, 1.65
@@ -25,7 +25,7 @@ for t, a, b in grp:
     xa = X0 + a * (W + G); xb = X0 + b * (W + G) + W
     ax.plot([xa, xa, xb, xb], [72.8, 72, 72, 72.8], color="k", lw=0.6); ax.text((xa + xb) / 2, 70.3, t, ha="center", fontsize=6.5, style="italic")
 # (b) arms matrix
-ax.text(1, 64.5, "b", fontsize=9, fontweight="bold"); ax.text(4, 64.5, "Training arms (rows) and network parts (columns)", fontsize=7.5)
+ax.text(1, 64.5, "b", fontsize=9, fontweight="bold"); 
 cols = ["Early layers", "Last block", "Fully connected", "Start weights", "DLCS runs"]
 rows = [("Scratch", ["R", "R", "R"], "random", "75"), ("Head retraining*", ["F", "F", "T"], "LIDC", "75"),
         ("Last-block fine-tuning", ["F", "T", "T"], "LIDC", "75"), ("Full fine-tuning", ["T", "T", "T"], "LIDC", "75"),
@@ -39,10 +39,8 @@ for i, (nm, cells, sw, n) in enumerate(rows):
         ax.add_patch(Rectangle((cx[j] - 5.6, y - 1.7), 11.2, 3.4, fc=fc, ec="k", lw=0.5, hatch=ht))
         ax.text(cx[j], y, lab, ha="center", va="center", fontsize=6.3, bbox=dict(fc="white", ec="none", pad=0.4) if ht else None)
     ax.text(cx[3], y, sw, ha="center", va="center", fontsize=6.5); ax.text(cx[4], y, n, ha="center", va="center", fontsize=6.5)
-ax.text(3, y0 - 4.4 * 7 + 0.2, "Gray: trained from pretrained weights; hatched: trained from random initialization; white: frozen. *Post hoc.\n"
-        "FMCIB (ResNet-50, 184 M parameters) was used frozen with a logistic probe and fine-tuned end to end (post hoc).", fontsize=6.1, va="center")
 # (c) procedure
-ax.text(1, 24.5, "c", fontsize=9, fontweight="bold"); ax.text(4, 24.5, "Cross-fitted learning curve on DLCS (whole procedure repeated three times with new folds)", fontsize=7.5)
+ax.text(1, 24.5, "c", fontsize=9, fontweight="bold"); 
 C = ["DLCS\n1613 patients\n144 with cancer", "5 folds,\nstratified by\ncancer status", "For each fold k = 1…5:\ntraining pool =\nother 4 folds",
      "Random order;\nnested subsets\n100, 200, 400,\n800, all", "Train each arm;\nE = round(60√(2120/n));\nlast epoch used", "Score fold k;\npatient score =\nmax nodule score"]
 W3, G3 = 14.2, 2.4

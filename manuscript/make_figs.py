@@ -22,7 +22,7 @@ def save(fig, n):
 Q = json.load(open(f"{H}/results/summary_dlcs.json")); SZ = ["100", "200", "400", "800", "all"]; XD = [100, 200, 400, 800, 1291]
 ARMD = [("scratch", "Scratch", "k", "o", "-"), ("last", "Last-block fine-tuning", "#D55E00", "^", "-."), ("full", "Full fine-tuning", "#009E73", "D", ":")]
 fig, axs = plt.subplots(1, 4, figsize=(7.2, 2.7), sharey=True)
-PAN = (("all", "a  All patients"), ("<8 mm", "b  Below 8 mm"), ("8-15 mm", "c  8 to <15 mm"), (">=15 mm", "d  15 mm or more"))
+PAN = (("all", "a"), ("<8 mm", "b"), ("8-15 mm", "c"), (">=15 mm", "d"))
 for ax, (t, lab) in zip(axs, PAN):
     z = Q["zeroshot"][t]; ax.axhspan(z[1], z[2], color="#e6e6e6", zorder=0); ax.axhline(z[0], color="#444", lw=0.9, ls=(0, (1, 1.5)), label="Zero-shot LIDC (95% CI)")
     ax.axhline(Q["size"][t][0], color="k", lw=0.9, ls=(0, (6, 3)), label="Diameter")
@@ -41,7 +41,7 @@ h, l = axs[0].get_legend_handles_labels(); fig.legend(h, l, loc="lower center", 
 fig.tight_layout(rect=(0, 0.14, 1, 1)); save(fig, 4)
 # ---------- Fig 3: DLCS paired differences
 fig, axs = plt.subplots(1, 3, figsize=(7.2, 2.7), sharey=True)
-SETS = ((axs[0], "vs_scratch", ARMD[1:], "a  vs scratch"), (axs[1], "vs_zeroshot", ARMD, "b  vs zero-shot model"), (axs[2], "vs_size", ARMD, "c  vs diameter"))
+SETS = ((axs[0], "vs_scratch", ARMD[1:], "a"), (axs[1], "vs_zeroshot", ARMD, "b"), (axs[2], "vs_size", ARMD, "c"))
 for ax, cmp_, arms, lab in SETS:
     for i, (k, name, c, mk, ls) in enumerate(arms):
         v = np.array([Q[f"cf|{k}|{s}"][cmp_]["all"] for s in SZ]); x = np.arange(5) + (i - (len(arms) - 1) / 2) * 0.2

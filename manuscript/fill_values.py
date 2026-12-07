@@ -220,7 +220,7 @@ def table_a5():
             e = SH[f"{a}|{s_}"]; rows.append(f"| {nm} | {s_} | {f3(e['auc'][0])} ({ci(e['auc'])}) | {dd(e['vs_standard'])} | {dd(e['vs_scratch'])} | {dd(e['vs_zeroshot'])} |")
     return "\n".join(rows)
 def table_tl():
-    def dd(v): return f"{sg(v[0])} ({f3(v[1])} to {f3(v[2])})"
+    def dd(v): f = lambda x: (f"{x:.4f}".replace("-", "−") if abs(x) < 0.001 else f3(x)); return f"{sg(v[0])} ({f(v[1])} to {f(v[2])})"
     nm = {"scratch": "Scratch", "last": "Last-block", "full": "Full"}; cn = {"vs_scratch": "vs scratch", "vs_zeroshot": "vs zero-shot", "vs_size": "vs diameter"}
     rows = ["| Comparison | Patients | Patient bootstrap (Table 2) | Two-level bootstrap |", "|---|---|---|---|"]
     for k, v in TL.items():
