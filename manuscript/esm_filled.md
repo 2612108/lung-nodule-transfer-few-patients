@@ -189,3 +189,16 @@ Differences in patient-level AUC with 95% confidence intervals and two-sided p-v
 | 1290–1292 | 0.769 (0.723–0.812) | −0.019 (−0.044 to 0.004) | −0.006 (−0.015 to 0.003) | +0.007 (−0.007 to 0.021) | −0.020 (−0.045 to 0.003) | −0.001 (−0.014 to 0.010) |
 
 Patient-level AUC, mean of three cross-fitting repeats on the same folds and subsets as the primary arms; differences with 95% confidence intervals from 10,000 paired patient bootstrap resamples. Last column: out-of-fold logistic combination with log diameter (Eq. 5) minus diameter alone. AUC, area under the receiver operating characteristic curve; DLCS, Duke Lung Cancer Screening
+
+
+**Table S8** Post hoc: end-to-end fine-tuning of the FMCIB foundation model on DLCS (Amendment A4)
+
+| Patients | AUC (95% CI) | vs last-block | vs FMCIB probe | vs zero-shot | vs diameter | Combined with diameter, minus diameter |
+|---|---|---|---|---|---|---|
+| 100 | 0.670 (0.633–0.707) | −0.066 (−0.099 to −0.033) | −0.046 (−0.072 to −0.020) | −0.092 (−0.132 to −0.050) | −0.118 (−0.159 to −0.077) | +0.000 (−0.010 to 0.010) |
+| 200 | 0.709 (0.671–0.746) | −0.061 (−0.094 to −0.028) | −0.060 (−0.085 to −0.035) | −0.053 (−0.093 to −0.012) | −0.080 (−0.118 to −0.041) | +0.002 (−0.010 to 0.014) |
+| 400 | 0.737 (0.696–0.775) | −0.030 (−0.063 to 0.003) | −0.044 (−0.073 to −0.015) | −0.025 (−0.060 to 0.012) | −0.052 (−0.088 to −0.016) | +0.001 (−0.015 to 0.017) |
+| 800 | 0.755 (0.713–0.795) | −0.019 (−0.049 to 0.011) | −0.023 (−0.051 to 0.005) | −0.007 (−0.041 to 0.028) | −0.033 (−0.066 to −0.001) | +0.002 (−0.016 to 0.019) |
+| 1290–1292 | 0.776 (0.734–0.817) | +0.002 (−0.025 to 0.029) | −0.001 (−0.028 to 0.027) | +0.014 (−0.018 to 0.047) | −0.012 (−0.044 to 0.018) | +0.007 (−0.013 to 0.024) |
+
+Patient-level AUC, mean of three cross-fitting repeats on the same folds and subsets as the primary arms; differences with 95% confidence intervals from 10,000 paired patient bootstrap resamples. FMCIB probe: frozen features with logistic regression. Last column: out-of-fold logistic combination with log diameter (Eq. 5) minus diameter alone. AUC, area under the receiver operating characteristic curve; DLCS, Duke Lung Cancer Screening; FMCIB, foundation model for cancer imaging biomarkers

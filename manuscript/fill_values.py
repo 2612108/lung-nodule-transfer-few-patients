@@ -179,6 +179,20 @@ def table_head():
     for s_ in SZ:
         e = QH[s_]; rows.append(f"| {_r(CD[s_][0])} | {f3(e['auc'][0])} ({ci(e['auc'])}) | {dd(e['vs_scratch'])} | {dd(e['vs_last'])} | {dd(e['vs_zeroshot'])} | {dd(e['vs_size'])} | {dd(e['stack_vs_size'])} |")
     return "\n".join(rows)
+# ---- FMCIB end-to-end fine-tuning (post hoc, A4)
+QF = json.load(open(f"{H}/results/summary_dlcs_fmcibft.json"))["cells"]
+f1, f2 = QF["100"], QF["200"]
+for e_ in (f1, f2): assert dn(e_["vs_zeroshot"]) and dn(e_["vs_fmcibprobe"]) and dn(e_["vs_last"])
+for s_ in SZ[2:]: assert not sig(QF[s_]["vs_zeroshot"]) and not any(sig(QF[s_][k]) for k in ("vs_scratch", "vs_last", "vs_full", "vs_head"))
+assert not any(up(QF[s_]["vs_size"]) or up(QF[s_]["vs_lungrads"]) or sig(QF[s_]["stack_vs_size"]) for s_ in SZ)
+V["ff100"] = f3(f1["auc"][0]); V["ffZ100"] = dci(f1["vs_zeroshot"]); V["ffP100"] = dci(f1["vs_fmcibprobe"]); V["ffL100"] = dci(f1["vs_last"])
+V["ff200"] = f3(f2["auc"][0]); V["ffAll"] = f"{f3(QF['all']['auc'][0])} ({ci(QF['all']['auc'])})"
+def table_fmft():
+    rows = ["| Patients | AUC (95% CI) | vs last-block | vs FMCIB probe | vs zero-shot | vs diameter | Combined with diameter, minus diameter |", "|---|---|---|---|---|---|---|"]
+    def dd(v): return f"{sg(v[0])} ({f3(v[1])} to {f3(v[2])})"
+    for s_ in SZ:
+        e = QF[s_]; rows.append(f"| {_r(CD[s_][0])} | {f3(e['auc'][0])} ({ci(e['auc'])}) | {dd(e['vs_last'])} | {dd(e['vs_fmcibprobe'])} | {dd(e['vs_zeroshot'])} | {dd(e['vs_size'])} | {dd(e['stack_vs_size'])} |")
+    return "\n".join(rows)
 def runrange(k): x = d[k]["nlst_runs"]; return f"{min(x):.2f} to {max(x):.2f}"
 def tok(m):
     t = m.group(1)
@@ -338,7 +352,7 @@ s = re.sub(r"\{\{([^}]+)\}\}", tok, s)
 assert "{{" not in s
 s = s.replace("<!--REFERENCES-->", "<!--REFERENCES-->\n" + "\n".join(f"{i + 1}. {R[k]}" for i, k in enumerate(order)) + "\n<!--ENDREFS-->")
 open(f"{M}/manuscript_filled.md", "w").write(s)
-e = open(f"{M}/esm_src.md").read().replace("{{TABLES1}}", table_strata()).replace("{{TABLES2}}", table_nlst()).replace("{{TABLE3}}", table3()).replace("{{TABLE4}}", table4()).replace("{{TABLES5}}", table_lr()).replace("{{TABLES6}}", table_holm()).replace("{{TABLES7}}", table_head())
+e = open(f"{M}/esm_src.md").read().replace("{{TABLES1}}", table_strata()).replace("{{TABLES2}}", table_nlst()).replace("{{TABLE3}}", table3()).replace("{{TABLE4}}", table4()).replace("{{TABLES5}}", table_lr()).replace("{{TABLES6}}", table_holm()).replace("{{TABLES7}}", table_head()).replace("{{TABLES8}}", table_fmft())
 e = re.sub(r"\{\{([^}]+)\}\}", tok, e); assert "{{" not in e
 hdr = ("# Online Resource 1\n\n**Fine-tuning a pretrained lung nodule model at a new screening site: comparison with the unchanged model and nodule size**\n\n"
        "Biomedical Engineering Letters. Quang-Tuyen Lai, Thanh-Nghia Nguyen. Corresponding author: nghiant@hcmute.edu.vn\n\n")
