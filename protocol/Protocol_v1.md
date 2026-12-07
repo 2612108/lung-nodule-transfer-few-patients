@@ -116,3 +116,23 @@ written; A4 is therefore a post hoc extension and will be labelled as such.
    LIDC model, diameter and Lung-RADS; out-of-fold combination with log diameter (Eq. 5); diameter strata. Not part of
    the Holm family; reported as post hoc. If any run fails or diverges (training loss NaN), it is rerun once with the
    same seed and reported.
+
+## Amendment A5 (07/12/2026, written before any A5 run; post hoc with respect to all DLCS results)
+
+Reason: blind mock review r8 asked (i) whether an outcome-trained source model changes the result and (ii) whether the
+fixed long training schedule causes the fine-tuning deficit at small sizes. All DLCS results of A3/A4 were known; A5 is
+post hoc, not part of the Holm family, and will be labelled as such.
+
+1. LUNA25 source models: the secondary-analysis full fine-tuning arm on all 2120 LUNA25 patients (train_tl.py full 1.0
+   SEED, seeds 0, 1, 2) is retrained with its weights saved (WSAVE). Reproduction check: correlation of its DLCS nodule
+   scores with the stored run results/runs/full_1.0_SEED.npz (reported; GPU nondeterminism allowed).
+2. Arm "lunafull" on DLCS: start from LUNA25 source model (seed 5r+f mod 3), keeping its binary output layer; all layers
+   trained exactly as the full fine-tuning arm (10^-4 conv, 10^-3 fully connected; same epoch rule E = round(60 sqrt(2120/n)),
+   last epoch). Sizes 100/200/400/800/all, same folds/subsets, 75 runs. Comparators: the unchanged LUNA25 models
+   (luna_full), full fine-tuning from LIDC, zero-shot, diameter, Lung-RADS; combination with diameter (Eq. 5).
+3. Short-schedule sensitivity: arms "lastS" and "fullS" = last-block and full fine-tuning from LIDC with one quarter of the
+   epochs, E = round(15 sqrt(2120/n)), sizes 100/200/400, same folds/subsets (90 runs). Compared with the same arm at the
+   standard schedule, scratch and the zero-shot model.
+4. Statistics as for A4 (cross-fitted patient AUC, mean of 3 repeats, 10,000 paired patient bootstrap resamples).
+   Additionally (CPU, all primary arms): a two-level bootstrap that resamples the three repeats and then patients, as a
+   sensitivity analysis for training-run variation.
