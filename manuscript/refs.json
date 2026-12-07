@@ -45,6 +45,7 @@
  "brock": "McWilliams A, Tammemagi MC, Mayo JR, Roberts H, Liu G, Soghrati K, et al. Probability of Cancer in Pulmonary Nodules Detected on First Screening CT. N Engl J Med. 2013;369:910-919. https://doi.org/10.1056/NEJMoa1214726",
  "tushar26": "Tushar FI, Adamo S, Rubin GD. Distilling CT Foundation Models into Editable Concept Bottlenecks for Lung Nodule Malignancy Prediction. arXiv [preprint]. 2026. https://doi.org/10.48550/arXiv.2608.07857",
  "luna25ch": "Peeters D, Obreja B, Antonissen N, Saghir Z, Pastorino U, Silva M, et al. Benchmarking of AI and Radiologists for Indeterminate Lung Nodule Malignancy Risk Estimation at Screening CT: The LUNA25 Challenge. Radiol Artif Intell. 2026;8:e260179. https://doi.org/10.1148/ryai.260179",
+ "i3d": "Carreira J, Zisserman A. Quo Vadis, Action Recognition? A New Model and the Kinetics Dataset. In: 2017 IEEE Conference on Computer Vision and Pattern Recognition (CVPR). 2017. p. 4724-4733. https://doi.org/10.1109/CVPR.2017.502",
  "bmel_mert": "Mert A. Enhanced dataset synthesis using conditional generative adversarial networks. Biomed Eng Lett. 2023;13:41-48. https://doi.org/10.1007/s13534-022-00251-x",
  "bmel_choi": "Choi K. Self-supervised learning for CT image denoising and reconstruction: a review. Biomed Eng Lett. 2024;14:1207-1220. https://doi.org/10.1007/s13534-024-00424-w"
 }
