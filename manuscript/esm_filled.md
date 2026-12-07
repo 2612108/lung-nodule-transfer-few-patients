@@ -1,10 +1,67 @@
 # Online Resource 1
 
-**Fine-tuning a rating-pretrained lung nodule model with few outcome-labeled patients: comparison with training from scratch and with the unchanged model**
+**Fine-tuning a rating-pretrained lung nodule model with few local patients: comparison with training from scratch, the unchanged model, and nodule size**
 
 Biomedical Engineering Letters. Quang-Tuyen Lai, Thanh-Nghia Nguyen. Corresponding author: nghiant@hcmute.edu.vn
 
-**Table S1** Sensitivity analysis without the output-layer initialization of Amendment A1 (held-out NLST)
+**Table S1** Patient-level AUC on DLCS within strata of patient diameter (largest annotated nodule)
+
+| Arm | Patients | Below 8 mm | 8 to <15 mm | 15 mm or more |
+|---|---|---|---|---|
+| Zero-shot LIDC | 0 | 0.573 (0.482–0.659) | 0.696 (0.614–0.773) | 0.613 (0.507–0.714) |
+| Diameter | 0 | 0.622 (0.536–0.709) | 0.658 (0.571–0.736) | 0.597 (0.495–0.693) |
+| LUNA25 scratch | 0 | 0.595 (0.505–0.678) | 0.729 (0.657–0.796) | 0.718 (0.623–0.800)^c^ |
+| LUNA25 full fine-tuning | 0 | 0.575 (0.488–0.657) | 0.698 (0.624–0.766) | 0.694 (0.600–0.779) |
+| Scratch | 100 | 0.554 (0.496–0.609) | 0.578 (0.516–0.634)^b^ | 0.554 (0.489–0.618) |
+|  | 200 | 0.590 (0.540–0.638) | 0.639 (0.576–0.700) | 0.608 (0.534–0.679) |
+|  | 400 | 0.603 (0.550–0.657) | 0.663 (0.596–0.724) | 0.638 (0.555–0.713) |
+|  | 800 | 0.568 (0.493–0.637) | 0.689 (0.611–0.757) | 0.664 (0.576–0.742) |
+|  | 1290–1292 | 0.606 (0.533–0.675) | 0.712 (0.637–0.779) | 0.687 (0.592–0.773) |
+| Last-block fine-tuning | 100 | 0.570 (0.504–0.631) | 0.671 (0.609–0.729) | 0.630 (0.549–0.710) |
+|  | 200 | 0.596 (0.529–0.657) | 0.683 (0.612–0.747) | 0.649 (0.560–0.737) |
+|  | 400 | 0.569 (0.491–0.642) | 0.683 (0.606–0.754) | 0.652 (0.557–0.740) |
+|  | 800 | 0.572 (0.486–0.652) | 0.693 (0.612–0.766) | 0.677 (0.581–0.766)^b^ |
+|  | 1290–1292 | 0.564 (0.478–0.647) | 0.700 (0.621–0.773) | 0.691 (0.593–0.780)^b^ |
+| Full fine-tuning | 100 | 0.564 (0.502–0.625) | 0.668 (0.606–0.727) | 0.619 (0.540–0.691) |
+|  | 200 | 0.587 (0.525–0.646) | 0.669 (0.604–0.734) | 0.638 (0.555–0.717) |
+|  | 400 | 0.564 (0.492–0.631) | 0.683 (0.614–0.747) | 0.657 (0.572–0.736) |
+|  | 800 | 0.568 (0.488–0.646) | 0.701 (0.625–0.771) | 0.695 (0.600–0.780)^b^ |
+|  | 1290–1292 | 0.561 (0.479–0.642) | 0.721 (0.651–0.786) | 0.702 (0.605–0.789)^b^ |
+
+Values are the mean AUC of three cross-fitting repeats (patient bootstrap 95% confidence intervals, 2000 resamples). Strata: below 8 mm, 1151 patients, 42 with cancer; 8 to <15 mm, 302 patients, 50 with cancer; 15 mm or more, 160 patients, 52 with cancer. ^b^ Differs from the zero-shot model; ^c^ differs from diameter (95% CI of the paired difference excludes 0). AUC, area under the receiver operating characteristic curve; DLCS, Duke Lung Cancer Screening
+
+**Table S2** Secondary analysis: mean single-run AUC by arm and number of LUNA25 training patients
+
+| Arm | Patients | Held-out NLST AUC (95% CI) | SD | LIDC-protocol subset AUC (95% CI) | DLCS AUC (95% CI) |
+|---|---|---|---|---|---|
+| Zero-shot LIDC | 0 | 0.863 (0.838–0.887) | 0.003 | 0.952 (0.909–0.983) | 0.762 (0.715–0.807) |
+| Scratch | 106 | 0.793 (0.759–0.826)^b^ | 0.045 | 0.854 (0.794–0.904)^b^ | 0.719 (0.680–0.758)^b^ |
+|  | 212 | 0.848 (0.815–0.877) | 0.041 | 0.901 (0.861–0.936)^b^ | 0.751 (0.712–0.791) |
+|  | 530 | 0.903 (0.883–0.921)^b^ | 0.013 | 0.942 (0.914–0.965) | 0.781 (0.738–0.821) |
+|  | 1060 | 0.920 (0.902–0.935)^b^ | 0.010 | 0.951 (0.925–0.973) | 0.786 (0.741–0.826) |
+|  | 2120 | 0.927 (0.912–0.942)^b^ | 0.004 | 0.955 (0.928–0.976) | 0.788 (0.741–0.831) |
+| Head retraining | 106 | 0.853 (0.807–0.889)^a^ | 0.059 | 0.928 (0.878–0.967)^a^ | 0.759 (0.714–0.802)^a^ |
+|  | 212 | 0.868 (0.845–0.889) | 0.014 | 0.945 (0.909–0.975)^a^ | 0.765 (0.721–0.807) |
+|  | 530 | 0.884 (0.859–0.906)^a,b^ | 0.016 | 0.955 (0.921–0.983) | 0.769 (0.723–0.812) |
+|  | 1060 | 0.894 (0.872–0.914)^a,b^ | 0.008 | 0.958 (0.924–0.984) | 0.773 (0.727–0.814) |
+|  | 2120 | 0.900 (0.879–0.920)^a,b^ | 0.003 | 0.961 (0.929–0.986) | 0.772 (0.726–0.815) |
+| Last-block fine-tuning | 106 | 0.871 (0.846–0.893)^a^ | 0.024 | 0.932 (0.897–0.963)^a^ | 0.758 (0.714–0.801)^a^ |
+|  | 212 | 0.881 (0.859–0.902)^a^ | 0.017 | 0.940 (0.908–0.967)^a^ | 0.763 (0.717–0.805) |
+|  | 530 | 0.906 (0.886–0.924)^b^ | 0.012 | 0.955 (0.926–0.978)^a^ | 0.770 (0.723–0.812) |
+|  | 1060 | 0.918 (0.899–0.935)^b^ | 0.009 | 0.960 (0.934–0.981)^a^ | 0.775 (0.728–0.818) |
+|  | 2120 | 0.920 (0.902–0.937)^b^ | 0.004 | 0.962 (0.937–0.981) | 0.773 (0.726–0.816) |
+| Full fine-tuning | 106 | 0.867 (0.843–0.889)^a^ | 0.024 | 0.918 (0.880–0.951)^a,b^ | 0.752 (0.707–0.793)^a^ |
+|  | 212 | 0.883 (0.863–0.903)^a,b^ | 0.015 | 0.934 (0.904–0.961)^a^ | 0.761 (0.717–0.802) |
+|  | 530 | 0.911 (0.893–0.928)^a,b^ | 0.009 | 0.949 (0.922–0.972) | 0.777 (0.731–0.819) |
+|  | 1060 | 0.920 (0.902–0.936)^b^ | 0.009 | 0.956 (0.933–0.976) | 0.781 (0.736–0.823) |
+|  | 2120 | 0.924 (0.906–0.940)^b^ | 0.005 | 0.960 (0.937–0.978) | 0.778 (0.732–0.821) |
+| FMCIB probe | 106 | 0.827 (0.800–0.854)^a,b^ | 0.023 | 0.895 (0.842–0.934)^b^ | 0.745 (0.700–0.789) |
+|  | 2120 | 0.863 (0.839–0.886)^a^ | 0.000 | 0.932 (0.888–0.966)^a^ | 0.785 (0.740–0.827) |
+| Annotated diameter | 0 | 0.978 (0.970–0.985) | – | 0.950 (0.891–0.984) | 0.789 (0.746–0.826) |
+
+Values are the mean AUC of ten single runs with two-level bootstrap 95% confidence intervals (2000 replicates); SD is the standard deviation across runs on held-out NLST. Held-out NLST and its LIDC-protocol subset are at the nodule level; DLCS is at the patient level. These DLCS values are for models trained only on LUNA25. FMCIB probe: logistic regression on frozen features of the FMCIB foundation model (regularization fixed in the protocol). Annotated diameter: nodule diameter from the expert annotation (DLCS: patient maximum). ^a^ Differs from scratch at the same size; ^b^ differs from the zero-shot model (95% CI of the paired difference excludes 0). AUC, area under the receiver operating characteristic curve; FMCIB, foundation model for cancer imaging biomarkers; NLST, National Lung Screening Trial
+
+**Table S3** Secondary analysis: transfer arms with the output-layer initialization of Amendment A1 and with a random output layer (held-out NLST)
 
 | Arm | Output layer | 106 patients | 212 patients |
 |---|---|---|---|
@@ -16,28 +73,27 @@ Biomedical Engineering Letters. Quang-Tuyen Lai, Thanh-Nghia Nguyen. Correspondi
 |  | Random | 0.849 (0.818–0.876)^a^; 0.79 to 0.89 | 0.879 (0.857–0.900)^a^; 0.85 to 0.90 |
 | Scratch | Random | 0.793 (0.759–0.826); 0.71 to 0.85 | 0.848 (0.815–0.877); 0.78 to 0.90 |
 
-A1, binary layer initialized at the source decision; random, randomly initialized binary layer with a sign check on training data. Values are mean single-run AUC (95% CI) and the range over ten runs. ^a^ Differs from scratch at the same size (95% CI of the paired difference excludes 0). AUC, area under the receiver operating characteristic curve
+A1, binary layer initialized at the source decision; random, randomly initialized binary layer with a sign check on training data (score flipped if the AUC on the run's own training patients was below 0.5). The sign check flipped one run (head retraining, 212 patients); this run is the one with AUC 0.50. Values are mean single-run AUC (95% CI) and the range over ten runs. ^a^ Differs from scratch at the same size (95% CI of the paired difference excludes 0). AUC, area under the receiver operating characteristic curve
 
-**Table S2** Post hoc analyses on held-out NLST: patient-level AUC and nodule-level AUC within diameter strata
+**Table S4** Secondary analysis: patient-level AUC and nodule-level AUC within diameter strata on held-out NLST
 
 | Arm | Patients | Patient level | Below 10 mm | 10 to 20 mm |
 |---|---|---|---|---|
-| Zero-shot LIDC | 0 | 0.845 (0.813–0.877) | 0.781 (0.714–0.841) | 0.850 (0.801–0.899) |
-| Scratch | 106 | 0.708 (0.646–0.759)^b^ | 0.707 (0.643–0.766) | 0.681 (0.620–0.736)^b^ |
-|  | 212 | 0.778 (0.733–0.819)^b^ | 0.777 (0.721–0.825) | 0.705 (0.654–0.757)^b^ |
-|  | 530 | 0.853 (0.824–0.880) | 0.835 (0.789–0.875)^b^ | 0.765 (0.716–0.815)^b^ |
-|  | 1060 | 0.874 (0.847–0.899)^b^ | 0.856 (0.809–0.896)^b^ | 0.798 (0.749–0.848)^b^ |
-|  | 2120 | 0.881 (0.854–0.905)^b^ | 0.869 (0.830–0.905)^b^ | 0.802 (0.749–0.853) |
-| Last-block fine-tuning | 106 | 0.827 (0.793–0.860) | 0.790 (0.727–0.846) | 0.790 (0.733–0.848)^b^ |
-|  | 212 | 0.842 (0.812–0.872) | 0.805 (0.744–0.852) | 0.785 (0.736–0.844)^b^ |
-|  | 530 | 0.866 (0.837–0.894) | 0.831 (0.773–0.875)^b^ | 0.806 (0.751–0.862)^b^ |
-|  | 1060 | 0.879 (0.851–0.906)^b^ | 0.846 (0.794–0.887)^b^ | 0.824 (0.776–0.881) |
-|  | 2120 | 0.878 (0.850–0.904)^b^ | 0.850 (0.804–0.890)^b^ | 0.824 (0.779–0.875) |
-| Full fine-tuning | 106 | 0.816 (0.782–0.850) | 0.772 (0.700–0.835) | 0.781 (0.731–0.833)^b^ |
-|  | 212 | 0.840 (0.811–0.867) | 0.798 (0.740–0.844) | 0.778 (0.726–0.832)^b^ |
-|  | 530 | 0.870 (0.842–0.896)^b^ | 0.834 (0.778–0.877)^b^ | 0.794 (0.741–0.848)^b^ |
-|  | 1060 | 0.875 (0.848–0.902)^b^ | 0.850 (0.802–0.897)^b^ | 0.798 (0.753–0.851)^b^ |
-|  | 2120 | 0.879 (0.852–0.905)^b^ | 0.862 (0.817–0.900)^b^ | 0.803 (0.758–0.851) |
+| Zero-shot LIDC | 0 | 0.845 (0.813–0.877) | 0.781 (0.716–0.840) | 0.850 (0.796–0.897) |
+| Scratch | 106 | 0.708 (0.646–0.759)^b^ | 0.707 (0.639–0.767) | 0.681 (0.623–0.736)^b^ |
+|  | 212 | 0.778 (0.733–0.819)^b^ | 0.777 (0.718–0.830) | 0.705 (0.652–0.759)^b^ |
+|  | 530 | 0.853 (0.824–0.880) | 0.835 (0.789–0.875)^b^ | 0.765 (0.710–0.818)^b^ |
+|  | 1060 | 0.874 (0.847–0.899)^b^ | 0.856 (0.812–0.894)^b^ | 0.798 (0.747–0.849)^b^ |
+|  | 2120 | 0.881 (0.854–0.905)^b^ | 0.869 (0.829–0.904)^b^ | 0.802 (0.751–0.853) |
+| Last-block fine-tuning | 106 | 0.827 (0.793–0.860) | 0.790 (0.725–0.849) | 0.790 (0.729–0.844)^b^ |
+|  | 212 | 0.842 (0.812–0.872) | 0.805 (0.743–0.858) | 0.785 (0.728–0.842)^b^ |
+|  | 530 | 0.866 (0.837–0.894) | 0.831 (0.771–0.879)^b^ | 0.806 (0.750–0.858)^b^ |
+|  | 1060 | 0.879 (0.851–0.906)^b^ | 0.846 (0.791–0.888)^b^ | 0.824 (0.770–0.875) |
+|  | 2120 | 0.878 (0.850–0.904)^b^ | 0.850 (0.801–0.891)^b^ | 0.824 (0.775–0.875) |
+| Full fine-tuning | 106 | 0.816 (0.782–0.850) | 0.772 (0.700–0.834) | 0.781 (0.722–0.833)^b^ |
+|  | 212 | 0.840 (0.811–0.867) | 0.798 (0.737–0.849) | 0.778 (0.723–0.830)^b^ |
+|  | 530 | 0.870 (0.842–0.896)^b^ | 0.834 (0.782–0.878)^b^ | 0.794 (0.739–0.847)^b^ |
+|  | 1060 | 0.875 (0.848–0.902)^b^ | 0.850 (0.801–0.890)^b^ | 0.798 (0.743–0.850)^b^ |
+|  | 2120 | 0.879 (0.852–0.905)^b^ | 0.862 (0.817–0.900)^b^ | 0.803 (0.751–0.854) |
 
-Values are mean single-run AUC with two-level bootstrap 95% confidence intervals. Patient level: patient score is the maximum nodule score; 347 of 648 patients had cancer. Strata: 1873 nodules (86 malignant) below 10 mm and 276 (198 malignant) at 10 to 20 mm. ^b^ Differs from the zero-shot model (95% CI of the paired difference excludes 0). AUC, area under the receiver operating characteristic curve
-
+Values are mean single-run AUC with two-level bootstrap 95% confidence intervals (1000 replicates). Patient level: patient score is the maximum nodule score; 347 of 648 patients had cancer; annotated diameter reached 0.948 (95% CI, 0.932–0.963). Strata: 1873 nodules (86 malignant) below 10 mm and 276 (198 malignant) at 10 to 20 mm; of 468 nodules of 20 mm or more, 461 were malignant. ^b^ Differs from the zero-shot model (95% CI of the paired difference excludes 0). AUC, area under the receiver operating characteristic curve
