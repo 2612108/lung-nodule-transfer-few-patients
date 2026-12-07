@@ -16,7 +16,7 @@ All 200 main runs and 60 sensitivity runs were completed (Tables S2 to S4; Fig. 
 
 ![](figs/Fig4.png)
 
-**Fig. S1** Secondary analysis: mean single-run AUC of scratch, head retraining, last-block, and full fine-tuning against the number of LUNA25 training patients on (a) held-out NLST, nodule level, and (b) its LIDC-protocol subset. The x-axis is logarithmic. Bars are two-level bootstrap 95% confidence intervals. The dotted line and gray band show the zero-shot model; the dashed line shows the annotated diameter
+**Fig. S1** Secondary analysis: mean single-run AUC of scratch, head retraining, last-block, and full fine-tuning against the number of LUNA25 training patients on (a) held-out NLST, nodule level, and (b) its LIDC-protocol subset. The x-axis is logarithmic. Bars are two-level bootstrap 95% confidence intervals. The dotted line and shaded band show the zero-shot model; the dashed line shows the annotated diameter
 
 ## S2 Supplementary tables
 

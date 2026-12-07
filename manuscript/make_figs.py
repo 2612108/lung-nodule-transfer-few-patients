@@ -3,7 +3,10 @@
 import json, os, numpy as np, matplotlib
 matplotlib.use("Agg"); import matplotlib.pyplot as plt
 from matplotlib.patches import FancyBboxPatch
-plt.rcParams.update({"font.family": "DejaVu Sans", "font.size": 8, "axes.linewidth": 0.6})
+import glob as _g
+from matplotlib import font_manager as _fm
+for _f in _g.glob(os.path.expanduser("~/.local/lo/root/usr/share/fonts/truetype/liberation/LiberationSans-*.ttf")): _fm.fontManager.addfont(_f)
+plt.rcParams.update({"font.family": "Liberation Sans", "font.size": 8, "axes.linewidth": 0.6, "pdf.fonttype": 42, "ps.fonttype": 42})  # Arial-metric font (BMEL: Helvetica/Arial lettering)
 for f in ("Arial", "Liberation Sans"):
     if any(f in x.name for x in matplotlib.font_manager.fontManager.ttflist): plt.rcParams["font.family"] = f; break
 H = os.path.expanduser("~/paper_tl"); d = json.load(open(f"{H}/results/summary.json")); O = f"{H}/manuscript/figs"
@@ -24,7 +27,7 @@ for ax, (t, lab) in zip(axs, PAN):
     z = Q["zeroshot"][t]; ax.axhspan(z[1], z[2], color="#e6e6e6", zorder=0); ax.axhline(z[0], color="#444", lw=0.9, ls=(0, (1, 1.5)), label="Zero-shot LIDC (95% CI)")
     ax.axhline(Q["size"][t][0], color="k", lw=0.9, ls=(0, (6, 3)), label="Diameter")
     ax.axhline(Q["luna_full"][t][0], color="#7f7f7f", lw=0.9, ls=(0, (5, 1, 1, 1)), label="LUNA25 full fine-tuning (2120)")
-    if t == "all": ax.axhline(json.load(open(f"{H}/results/summary_dlcs2.json"))["ref"]["lungrads"][0], color="k", lw=1.4, ls="-", alpha=0.45, label="Lung-RADS (post hoc)")
+    if t == "all": ax.axhline(json.load(open(f"{H}/results/summary_dlcs2.json"))["ref"]["lungrads"][0], color="#8c8c8c", lw=1.4, ls="-", label="Lung-RADS (post hoc)")
     off = np.linspace(-0.035, 0.035, len(ARMD))
     for i, (k, name, c, mk, ls) in enumerate(ARMD):
         v = np.array([Q[f"cf|{k}|{s}"][t] for s in SZ]); x = np.array(XD) * 10 ** off[i]
