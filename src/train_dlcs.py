@@ -30,7 +30,7 @@ def main(arm, size, r, f, bs=32):
     X = np.concatenate([np.load(x, mmap_mode="r") for x in sorted(glob.glob(os.path.expanduser("~/paper4/data/patches/*_cnn.npy")))])
     assert len(X) == len(ids)
     Xt = torch.tensor(np.asarray(X[tr]), device=dev); yt = torch.tensor(y[tr], device=dev)
-    E = int(round(60 * np.sqrt(2120 / npat)))
+    E = int(round((15 if arm in ("lastS", "fullS") else 60) * np.sqrt(2120 / npat)))  # A5 short schedule = 1/4 epochs
     m, fwd, groups = T.model_for(arm, seed)
     cnt = np.bincount(y[tr], minlength=2); w = torch.tensor(cnt.sum() / (2 * cnt), dtype=torch.float32, device=dev)
     opt = torch.optim.AdamW(groups, weight_decay=1e-3); warm = 5

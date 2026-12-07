@@ -136,7 +136,7 @@ assert all(FAM[f"{a}|100|vs_zeroshot"]["p"] < 0.05 and ph(f"{a}|100|vs_zeroshot"
 # FMCIB probe arm and out-of-fold stacking (summary_dlcs3)
 C3 = Q3["cells"]; FMs = [C3[f"fmcib|{s_}"] for s_ in SZ]
 V["fm100"] = f3(C3["fmcib|100"]["auc"][0]); V["fmAll"] = f3(C3["fmcib|all"]["auc"][0]); V["fmMax"] = f3(max(e["auc"][0] for e in FMs))
-V["fmS100"] = dci(C3["fmcib|100"]["vs_scratch"])
+V["fmS100"] = dci(C3["fmcib|100"]["vs_scratch"]); V["fmS200"] = dci(C3["fmcib|200"]["vs_scratch"]); assert up(C3["fmcib|200"]["vs_scratch"])
 assert up(C3["fmcib|100"]["vs_scratch"]) and dn(C3["fmcib|100"]["vs_zeroshot"])
 assert not any(sig(C3[f"fmcib|{s_}"][f"vs_{b}"]) for s_ in SZ for b in ("last", "full"))
 assert not any(up(C3[f"fmcib|{s_}"][r]) for s_ in SZ for r in ("vs_size", "vs_lungrads", "vs_zeroshot"))
@@ -192,6 +192,41 @@ def table_fmft():
     def dd(v): return f"{sg(v[0])} ({f3(v[1])} to {f3(v[2])})"
     for s_ in SZ:
         e = QF[s_]; rows.append(f"| {_r(CD[s_][0])} | {f3(e['auc'][0])} ({ci(e['auc'])}) | {dd(e['vs_last'])} | {dd(e['vs_fmcibprobe'])} | {dd(e['vs_zeroshot'])} | {dd(e['vs_size'])} | {dd(e['stack_vs_size'])} |")
+    return "\n".join(rows)
+# ---- Amendment A5 (post hoc): LUNA25-source fine-tuning, short schedule, two-level bootstrap
+A5 = json.load(open(f"{H}/results/summary_a5.json")); LF = A5["lunafull"]; SH = A5["short"]; TL = A5["twolevel"]
+assert all(x > 0.9999 for x in A5["source_check"]["corr_with_stored"])
+V["lfU"] = f"{f3(A5['lunasource_auc'][0])} ({ci(A5['lunasource_auc'])})"; V["lf100"] = f3(LF["100"]["auc"][0]); V["lfS100"] = dci(LF["100"]["vs_lunasource"])
+assert dn(LF["100"]["vs_lunasource"]) and not any(sig(LF[s_]["vs_lunasource"]) for s_ in SZ[1:])
+assert not any(up(LF[s_]["vs_size"]) or up(LF[s_]["vs_lungrads"]) or sig(LF[s_]["stack_vs_size"]) for s_ in SZ)
+V["lfR"] = rng([LF[s_]["vs_lunasource"] for s_ in SZ[1:]])
+g1 = [SH[f"{a}|100"]["vs_standard"] for a in ("lastS", "fullS")]; assert all(up(v) for v in g1)
+V["shG"] = f"{sg(g1[0][0])} (last-block) and {sg(g1[1][0])} (full)"
+assert not any(sig(SH[f"{a}|100"]["vs_zeroshot"]) for a in ("lastS", "fullS")) and not any(up(SH[f"{a}|{s_}"]["vs_zeroshot"]) for a in ("lastS", "fullS") for s_ in SZ[:3])
+V["shZ"] = rng([SH[f"{a}|100"]["vs_zeroshot"] for a in ("lastS", "fullS")])
+assert all(abs(SH[f"{a}|{s_}"]["vs_standard"][0]) < 0.02 for a in ("lastS", "fullS") for s_ in ("200", "400"))
+chg = [k for k, v in TL.items() if not k.endswith("auc") and sig(v) != sig(Q[f"cf|{k.split('|')[0]}|{k.split('|')[1]}"][k.split('|')[2]]["all"])]
+assert all(FAM[k]["p_holm"] >= 0.05 for k in chg if k in FAM) and all(sig(TL[k]) for k in FAM if FAM[k]["p_holm"] < 0.05 and k in TL)
+V["tlN"] = {3: "three", 4: "four", 5: "five"}.get(len(chg), str(len(chg)))
+TLCHG = chg
+def table_a5():
+    def dd(v): return f"{sg(v[0])} ({f3(v[1])} to {f3(v[2])})"
+    rows = ["| Patients | AUC (95% CI) | vs unchanged LUNA25 models | vs LIDC full fine-tuning | vs zero-shot | vs diameter | vs Lung-RADS | Combined with diameter, minus diameter |", "|---|---|---|---|---|---|---|---|"]
+    for s_ in SZ:
+        e = LF[s_]; rows.append(f"| {_r(CD[s_][0])} | {f3(e['auc'][0])} ({ci(e['auc'])}) | {dd(e['vs_lunasource'])} | {dd(e['vs_full'])} | {dd(e['vs_zeroshot'])} | {dd(e['vs_size'])} | {dd(e['vs_lungrads'])} | {dd(e['stack_vs_size'])} |")
+    rows += ["", "**b** Quarter-length schedule", "", "| Arm | Patients | AUC (95% CI) | vs standard schedule | vs scratch | vs zero-shot |", "|---|---|---|---|---|---|"]
+    for a, nm in (("lastS", "Last-block"), ("fullS", "Full")):
+        for s_ in SZ[:3]:
+            e = SH[f"{a}|{s_}"]; rows.append(f"| {nm} | {s_} | {f3(e['auc'][0])} ({ci(e['auc'])}) | {dd(e['vs_standard'])} | {dd(e['vs_scratch'])} | {dd(e['vs_zeroshot'])} |")
+    return "\n".join(rows)
+def table_tl():
+    def dd(v): return f"{sg(v[0])} ({f3(v[1])} to {f3(v[2])})"
+    nm = {"scratch": "Scratch", "last": "Last-block", "full": "Full"}; cn = {"vs_scratch": "vs scratch", "vs_zeroshot": "vs zero-shot", "vs_size": "vs diameter"}
+    rows = ["| Comparison | Patients | Patient bootstrap (Table 2) | Two-level bootstrap |", "|---|---|---|---|"]
+    for k, v in TL.items():
+        if k.endswith("auc"): continue
+        a, s_, cc = k.split("|"); st = Q[f"cf|{a}|{s_}"][cc]["all"]; mark = " ^d^" if k in TLCHG else ""
+        rows.append(f"| {nm[a]} {cn[cc]} | {s_} | {dd(st)} | {dd(v)}{mark} |")
     return "\n".join(rows)
 def runrange(k): x = d[k]["nlst_runs"]; return f"{min(x):.2f} to {max(x):.2f}"
 def tok(m):
@@ -352,7 +387,7 @@ s = re.sub(r"\{\{([^}]+)\}\}", tok, s)
 assert "{{" not in s
 s = s.replace("<!--REFERENCES-->", "<!--REFERENCES-->\n" + "\n".join(f"{i + 1}. {R[k]}" for i, k in enumerate(order)) + "\n<!--ENDREFS-->")
 open(f"{M}/manuscript_filled.md", "w").write(s)
-e = open(f"{M}/esm_src.md").read().replace("{{TABLES1}}", table_strata()).replace("{{TABLES2}}", table_nlst()).replace("{{TABLE3}}", table3()).replace("{{TABLE4}}", table4()).replace("{{TABLES5}}", table_lr()).replace("{{TABLES6}}", table_holm()).replace("{{TABLES7}}", table_head()).replace("{{TABLES8}}", table_fmft())
+e = open(f"{M}/esm_src.md").read().replace("{{TABLES1}}", table_strata()).replace("{{TABLES2}}", table_nlst()).replace("{{TABLE3}}", table3()).replace("{{TABLE4}}", table4()).replace("{{TABLES5}}", table_lr()).replace("{{TABLES6}}", table_holm()).replace("{{TABLES7}}", table_head()).replace("{{TABLES8}}", table_fmft()).replace("{{TABLES9}}", table_a5()).replace("{{TABLES10}}", table_tl())
 e = re.sub(r"\{\{([^}]+)\}\}", tok, e); assert "{{" not in e
 hdr = ("# Online Resource 1\n\n**Fine-tuning a pretrained lung nodule model at a new screening site: comparison with the unchanged model and nodule size**\n\n"
        "Biomedical Engineering Letters. Quang-Tuyen Lai, Thanh-Nghia Nguyen. Corresponding author: nghiant@hcmute.edu.vn\n\n")

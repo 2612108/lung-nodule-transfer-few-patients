@@ -12,7 +12,7 @@ Target fractions were 5%, 10%, 25%, 50%, and 100% of the 2120 LUNA25 patients (1
 
 In the secondary analysis, the estimand was the mean AUC of ten single runs. A two-level bootstrap with 2000 replicates resampled runs and then patients. Patient-level AUC and diameter strata on held-out NLST used 1000 replicates, without adjustment for multiplicity. Reporting followed the Checklist for Artificial Intelligence in Medical Imaging where applicable (CLAIM).
 
-All 200 main runs and 60 sensitivity runs were completed (Tables S2 to S4; Fig. S1). On held-out NLST, full fine-tuning with 106 patients reached 0.867, against 0.793 from scratch (+0.074) and 0.863 for the zero-shot model (+0.004). Full fine-tuning was marginally above the zero-shot model from 212 patients (+0.020), and both fine-tuning arms were above it from 530 patients (+0.043 to +0.061). The annotated diameter, however, reached 0.978 (95% CI, 0.970–0.985), above every model by at least 0.051. On the LIDC-protocol subset, diameter reached 0.950 and the zero-shot model 0.952; no fine-tuned model exceeded the zero-shot model (−0.034 to +0.010). Within 10–20-mm nodules, the zero-shot model was better than scratch and fine-tuned models at most sizes, and no model exceeded it. The FMCIB probe reached 0.827 to 0.863 on held-out NLST, below fine-tuning at every size. With a random output layer, four of 20 head and last-block runs with 106 patients had an AUC below 0.75, two of them near-inverted (AUC 0.40 and 0.41). Averaging the scores of models trained on three subsets, as in our first analysis, raised this AUC to 0.904. Two lessons on method follow. Ensembles of models trained on different subsets use more patients than stated and inflate the AUC, so single runs should be reported. A randomly initialized output layer sometimes gave near-inverted solutions that a sign check on training data did not detect.
+All 200 main runs and 60 sensitivity runs were completed (Tables S2 to S4; Fig. S1). On held-out NLST, full fine-tuning with 106 patients reached 0.867, against 0.793 from scratch (+0.074) and 0.863 for the zero-shot model (+0.004). Full fine-tuning was marginally above the zero-shot model from 212 patients (+0.020), and both fine-tuning arms were above it from 530 patients (+0.043 to +0.061). The annotated diameter, however, reached 0.978 (95% CI, 0.970–0.985), above every model by at least 0.051. On the LIDC-protocol subset, diameter reached 0.950 and the zero-shot model 0.952; no fine-tuned model exceeded the zero-shot model (−0.034 to +0.010). Within 10–20-mm nodules, the zero-shot model was better than scratch and fine-tuned models at most sizes, and no model exceeded it. The FMCIB probe reached 0.827 to 0.863 on held-out NLST, below fine-tuning at every size. With a random output layer, four of 20 head and last-block runs with 106 patients had an AUC below 0.75, two of them near-inverted (AUC 0.40 and 0.41). Averaging the scores of models trained on three different subsets (an ensemble, as in an early version of this analysis) raised this AUC to 0.904. Two lessons on method follow. Ensembles of models trained on different subsets use more patients than stated and inflate the AUC, so single runs should be reported. A randomly initialized output layer sometimes gave near-inverted solutions that a sign check on training data did not detect.
 
 ![](figs/Fig4.png)
 
@@ -202,3 +202,71 @@ Patient-level AUC, mean of three cross-fitting repeats on the same folds and sub
 | 1290–1292 | 0.776 (0.734–0.817) | +0.002 (−0.025 to 0.029) | −0.001 (−0.028 to 0.027) | +0.014 (−0.018 to 0.047) | −0.012 (−0.044 to 0.018) | +0.007 (−0.013 to 0.024) |
 
 Patient-level AUC, mean of three cross-fitting repeats on the same folds and subsets as the primary arms; differences with 95% confidence intervals from 10,000 paired patient bootstrap resamples. FMCIB probe: frozen features with logistic regression. Last column: out-of-fold logistic combination with log diameter (Eq. 5) minus diameter alone. AUC, area under the receiver operating characteristic curve; DLCS, Duke Lung Cancer Screening; FMCIB, foundation model for cancer imaging biomarkers
+
+
+**Table S9** Post hoc (Amendment A5): (a) full fine-tuning on DLCS starting from the three models trained on all 2120 LUNA25 patients; (b) last-block and full fine-tuning from the LIDC model with a quarter of the epochs, E = round(15√(2120/n))
+
+**a** Fine-tuning from the LUNA25-trained models
+
+| Patients | AUC (95% CI) | vs unchanged LUNA25 models | vs LIDC full fine-tuning | vs zero-shot | vs diameter | vs Lung-RADS | Combined with diameter, minus diameter |
+|---|---|---|---|---|---|---|---|
+| 100 | 0.741 (0.704–0.776) | −0.036 (−0.063 to −0.008) | +0.021 (0.001 to 0.041) | −0.021 (−0.053 to 0.011) | −0.048 (−0.079 to −0.016) | −0.068 (−0.100 to −0.034) | +0.007 (−0.007 to 0.020) |
+| 200 | 0.764 (0.725–0.800) | −0.013 (−0.037 to 0.011) | +0.010 (−0.006 to 0.026) | +0.002 (−0.027 to 0.031) | −0.025 (−0.055 to 0.004) | −0.045 (−0.079 to −0.011) | +0.008 (−0.005 to 0.022) |
+| 400 | 0.777 (0.737–0.816) | +0.001 (−0.019 to 0.022) | +0.016 (0.001 to 0.032) | +0.015 (−0.011 to 0.043) | −0.011 (−0.038 to 0.015) | −0.031 (−0.062 to 0.000) | +0.009 (−0.007 to 0.024) |
+| 800 | 0.782 (0.738–0.822) | +0.005 (−0.013 to 0.023) | +0.005 (−0.007 to 0.017) | +0.020 (−0.003 to 0.045) | −0.007 (−0.029 to 0.015) | −0.027 (−0.056 to 0.001) | +0.006 (−0.009 to 0.020) |
+| 1290–1292 | 0.785 (0.741–0.826) | +0.008 (−0.007 to 0.024) | +0.006 (−0.004 to 0.016) | +0.023 (0.001 to 0.046) | −0.004 (−0.024 to 0.017) | −0.024 (−0.052 to 0.004) | +0.006 (−0.008 to 0.020) |
+
+**b** Quarter-length schedule
+
+| Arm | Patients | AUC (95% CI) | vs standard schedule | vs scratch | vs zero-shot |
+|---|---|---|---|---|---|
+| Last-block | 100 | 0.755 (0.713–0.794) | +0.018 (0.007 to 0.030) | +0.116 (0.078 to 0.155) | −0.007 (−0.024 to 0.009) |
+| Last-block | 200 | 0.770 (0.726–0.810) | +0.000 (−0.009 to 0.010) | +0.056 (0.022 to 0.090) | +0.008 (−0.004 to 0.020) |
+| Last-block | 400 | 0.765 (0.720–0.807) | −0.002 (−0.011 to 0.007) | +0.012 (−0.019 to 0.044) | +0.003 (−0.009 to 0.015) |
+| Full | 100 | 0.744 (0.703–0.783) | +0.025 (0.009 to 0.041) | +0.106 (0.068 to 0.143) | −0.018 (−0.039 to 0.004) |
+| Full | 200 | 0.768 (0.726–0.807) | +0.014 (0.001 to 0.029) | +0.054 (0.021 to 0.086) | +0.006 (−0.010 to 0.022) |
+| Full | 400 | 0.765 (0.720–0.807) | +0.004 (−0.009 to 0.015) | +0.012 (−0.017 to 0.042) | +0.003 (−0.012 to 0.018) |
+
+Patient-level AUC, mean of three cross-fitting repeats on the same folds and subsets as the primary arms; differences with 95% confidence intervals from 10,000 paired patient bootstrap resamples. The unchanged LUNA25 models are the three source models without DLCS training (retrained with saved weights; their DLCS scores matched the stored secondary-analysis runs, r = 1.000). AUC, area under the receiver operating characteristic curve; DLCS, Duke Lung Cancer Screening
+
+**Table S10** Primary comparisons with a two-level bootstrap (Amendment A5)
+
+| Comparison | Patients | Patient bootstrap (Table 2) | Two-level bootstrap |
+|---|---|---|---|
+| Last-block vs scratch | 100 | +0.098 (0.064 to 0.132) | +0.098 (0.048 to 0.153) |
+| Last-block vs zero-shot | 100 | −0.026 (−0.049 to −0.004) | −0.026 (−0.058 to 0.008) ^d^ |
+| Full vs scratch | 100 | +0.081 (0.050 to 0.112) | +0.081 (0.033 to 0.128) |
+| Full vs zero-shot | 100 | −0.043 (−0.072 to −0.014) | −0.043 (−0.079 to −0.005) |
+| Scratch vs diameter | 100 | −0.150 (−0.193 to −0.107) | −0.150 (−0.201 to −0.099) |
+| Last-block vs diameter | 100 | −0.052 (−0.085 to −0.020) | −0.052 (−0.092 to −0.013) |
+| Full vs diameter | 100 | −0.069 (−0.104 to −0.034) | −0.069 (−0.109 to −0.029) |
+| Last-block vs scratch | 200 | +0.056 (0.026 to 0.085) | +0.056 (0.019 to 0.092) |
+| Last-block vs zero-shot | 200 | +0.007 (−0.011 to 0.027) | +0.007 (−0.017 to 0.036) |
+| Full vs scratch | 200 | +0.040 (0.012 to 0.067) | +0.040 (0.002 to 0.080) |
+| Full vs zero-shot | 200 | −0.009 (−0.034 to 0.016) | −0.009 (−0.043 to 0.028) |
+| Scratch vs diameter | 200 | −0.075 (−0.109 to −0.041) | −0.075 (−0.115 to −0.035) |
+| Last-block vs diameter | 200 | −0.019 (−0.046 to 0.006) | −0.019 (−0.049 to 0.012) |
+| Full vs diameter | 200 | −0.035 (−0.064 to −0.006) | −0.035 (−0.072 to 0.003) ^d^ |
+| Last-block vs scratch | 400 | +0.014 (−0.014 to 0.043) | +0.014 (−0.024 to 0.052) |
+| Last-block vs zero-shot | 400 | +0.005 (−0.013 to 0.023) | +0.005 (−0.016 to 0.029) |
+| Full vs scratch | 400 | +0.009 (−0.016 to 0.034) | +0.009 (−0.030 to 0.046) |
+| Full vs zero-shot | 400 | −0.001 (−0.022 to 0.023) | −0.001 (−0.028 to 0.029) |
+| Scratch vs diameter | 400 | −0.036 (−0.068 to −0.003) | −0.036 (−0.074 to −0.000) ^d^ |
+| Last-block vs diameter | 400 | −0.022 (−0.049 to 0.004) | −0.022 (−0.051 to 0.006) |
+| Full vs diameter | 400 | −0.027 (−0.055 to −0.001) | −0.027 (−0.061 to 0.004) ^d^ |
+| Last-block vs scratch | 800 | +0.004 (−0.017 to 0.026) | +0.004 (−0.021 to 0.029) |
+| Last-block vs zero-shot | 800 | +0.012 (−0.006 to 0.031) | +0.012 (−0.007 to 0.032) |
+| Full vs scratch | 800 | +0.007 (−0.014 to 0.027) | +0.007 (−0.017 to 0.030) |
+| Full vs zero-shot | 800 | +0.014 (−0.005 to 0.036) | +0.014 (−0.006 to 0.036) |
+| Scratch vs diameter | 800 | −0.019 (−0.042 to 0.004) | −0.019 (−0.046 to 0.006) |
+| Last-block vs diameter | 800 | −0.015 (−0.039 to 0.009) | −0.015 (−0.039 to 0.009) |
+| Full vs diameter | 800 | −0.012 (−0.035 to 0.010) | −0.012 (−0.035 to 0.011) |
+| Last-block vs scratch | all | −0.013 (−0.034 to 0.008) | −0.013 (−0.039 to 0.014) |
+| Last-block vs zero-shot | all | +0.013 (−0.005 to 0.031) | +0.013 (−0.009 to 0.035) |
+| Full vs scratch | all | −0.009 (−0.028 to 0.010) | −0.009 (−0.032 to 0.015) |
+| Full vs zero-shot | all | +0.017 (−0.002 to 0.038) | +0.017 (−0.005 to 0.040) |
+| Scratch vs diameter | all | −0.001 (−0.025 to 0.023) | −0.001 (−0.026 to 0.024) |
+| Last-block vs diameter | all | −0.014 (−0.037 to 0.010) | −0.014 (−0.040 to 0.011) |
+| Full vs diameter | all | −0.009 (−0.031 to 0.012) | −0.009 (−0.033 to 0.012) |
+
+Differences in patient-level AUC with 95% confidence intervals. Patient bootstrap: 2000 patient resamples, as in Table 2. Two-level bootstrap: 2000 replicates that resampled the three cross-fitting repeats (and the three zero-shot source models) with replacement and then patients, so that the interval also reflects variation between training runs. ^d^ 95% CI excludes 0 with one method but not the other. AUC, area under the receiver operating characteristic curve

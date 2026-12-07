@@ -24,6 +24,7 @@ for ax, (t, lab) in zip(axs, PAN):
     z = Q["zeroshot"][t]; ax.axhspan(z[1], z[2], color="#e6e6e6", zorder=0); ax.axhline(z[0], color="#444", lw=0.9, ls=(0, (1, 1.5)), label="Zero-shot LIDC (95% CI)")
     ax.axhline(Q["size"][t][0], color="k", lw=0.9, ls=(0, (6, 3)), label="Diameter")
     ax.axhline(Q["luna_full"][t][0], color="#7f7f7f", lw=0.9, ls=(0, (5, 1, 1, 1)), label="LUNA25 full fine-tuning (2120)")
+    if t == "all": ax.axhline(json.load(open(f"{H}/results/summary_dlcs2.json"))["ref"]["lungrads"][0], color="k", lw=1.4, ls="-", alpha=0.45, label="Lung-RADS (post hoc)")
     off = np.linspace(-0.035, 0.035, len(ARMD))
     for i, (k, name, c, mk, ls) in enumerate(ARMD):
         v = np.array([Q[f"cf|{k}|{s}"][t] for s in SZ]); x = np.array(XD) * 10 ** off[i]
@@ -75,7 +76,7 @@ def box(x, y, w, h, txt, fc="white", fs=6.6):
 def arr(x1, y1, x2, y2): ax.annotate("", (x2, y2), (x1, y1), arrowprops=dict(arrowstyle="-|>", lw=0.8, color="k"))
 box(0.5, 33, 27, 15, "Source: LIDC-IDRI\n733 patients, 2259 nodules\nRadiologist ratings (3 classes)\nPretrained 3D CNN\n(0.21 M parameters, 3 models)", fc="#f2f2f2")
 box(0.5, 2, 27, 25, "Secondary: LUNA25 (NLST)\n2120 patients, 555 malignant\nNested subsets 106 to 2120\n(10 per size)\n\nTest: held-out NLST\n648 patients, 2617 nodules\nLIDC-protocol subset", fc="#f2f2f2")
-box(35, 33, 29, 15, "Arms\nScratch (random initialization)\nLast-block fine-tuning\nFull fine-tuning\n(post hoc: head retraining,\nFMCIB fine-tuning)")
+box(35, 31.5, 29, 17.5, "Arms\nScratch (random initialization)\nLast-block fine-tuning\nFull fine-tuning\n(post hoc: head retraining, FMCIB\nand LUNA25-source fine-tuning,\nquarter-length schedule)")
 box(35, 2, 29, 25, "References\nZero-shot LIDC model\n(no target training)\nModels trained on 2120 LUNA25\nAnnotated diameter\nLung-RADS (post hoc)\nFMCIB probe (post hoc)\n\nFixed epochs, last epoch used")
 box(71.5, 33, 28, 15, "Primary: DLCS\n1613 patients, 144 with cancer\nNested subsets 100 to about 1290\n5-fold cross-fitting \u00d7 3 repeats\nPatient-level AUC", fc="#e8e8e8")
 box(71.5, 2, 28, 25, "Comparisons (same patients)\nvs scratch\nvs zero-shot model\nvs diameter\n\nWithin diameter strata:\n<8, 8 to <15, \u226515 mm")

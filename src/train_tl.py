@@ -12,6 +12,11 @@ def subset(frac, seed):
     keep = set(order[:int(round(frac * len(pats)))]); return np.where(np.isin(mt["pid"], list(keep)))[0], mt["label"].astype(int)
 def model_for(arm, seed):
     m, fwd0 = R.build("resclf")
+    if arm == "lunafull":  # A5: source = full fine-tuning on all 2120 LUNA25 patients (binary head kept)
+        m.bin_head = torch.nn.Linear(3, 2); m.load_state_dict(torch.load(f"{H}/weights/full_1.0_{seed % 3}.pt", map_location="cpu")); m = m.to(dev)
+        heads = [p for n, p in m.named_parameters() if n.startswith(("fc_common", "head_", "bin_head"))]
+        rest = [p for n, p in m.named_parameters() if not n.startswith(("fc_common", "head_", "bin_head"))]
+        return m, (lambda mm, x: mm.bin_head(fwd0(mm, x))), [dict(params=heads, lr=1e-3), dict(params=rest, lr=1e-4)]
     if arm != "scratch": m.load_state_dict(torch.load(f"{EXP}/ckpt/resclf_3cls_c32_s{seed % 3}.pt", map_location="cpu"), strict=False)
     m.bin_head = torch.nn.Linear(3, 2)
     if arm not in ("scratch", "headR", "lastR", "fullR"):  # Amendment A1: start transfer arms at the zero-shot LIDC decision (benign/indeterminate vs malignant)
@@ -24,7 +29,7 @@ def model_for(arm, seed):
     elif arm in ("head", "headR"):
         for p in trunk_last + rest: p.requires_grad_(False)
         groups = [dict(params=heads, lr=1e-3)]
-    elif arm in ("last", "lastR"):
+    elif arm in ("last", "lastR", "lastS"):
         for p in rest: p.requires_grad_(False)
         groups = [dict(params=heads, lr=1e-3), dict(params=trunk_last, lr=1e-4)]
     else: groups = [dict(params=heads, lr=1e-3), dict(params=trunk_last + rest, lr=1e-4)]
@@ -64,6 +69,7 @@ def main(arm, frac, seed, epochs=None, bs=32):
     for f in sorted(glob.glob(os.path.expanduser("~/paper4/data/patches/*_cnn.npy"))): D.append(np.load(f, mmap_mode="r"))
     sd = score(m, fwd, np.concatenate(D))
     if flip: sn, sd = 1 - sn, 1 - sd
+    if os.environ.get("WSAVE"): os.makedirs(f"{H}/weights", exist_ok=True); torch.save(m.state_dict(), f"{H}/weights/{arm}_{frac}_{seed}.pt")  # A5
     os.makedirs(f"{H}/results/" + os.environ.get("RUNDIR", "runs"), exist_ok=True); np.savez(f"{H}/results/" + os.environ.get("RUNDIR", "runs") + f"/{arm}_{frac}_{seed}.npz", nlst=sn, dlcs=sd)
     from sklearn.metrics import roc_auc_score
     mt = pd.read_csv(f"{FM}/nlst_meta.csv"); s = ((mt.label >= 0) & ~mt.in_luna25).values
