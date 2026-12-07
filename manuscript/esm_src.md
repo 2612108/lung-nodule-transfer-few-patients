@@ -1,3 +1,19 @@
+## S1 Secondary analysis: LUNA25 learning curve tested on held-out NLST
+
+LUNA25 is a public set of nodules from NLST participants (Peeters et al., LUNA25 imaging data; LUNA25 annotation data). It contains 2120 patients with 6163 nodules, 555 of them labeled malignant from the NLST outcome. The held-out NLST test set (Imaging Data Commons; NLST collection; no LUNA25 participants) took malignant lesions from NLST-Sybil (Mikhael et al.; NLST-Sybil annotations) and NLSTSeg (NLSTSeg). Benign lesions were LIDC-protocol nodules from LIDC-annot-NLST501 (LIDC-annot-NLST501) in participants without lung cancer; those within 10 mm of a cancer annotation were malignant. The set had {{nNp}} patients with {{nNn}} nodules, {{nNm}} malignant, in {{nNcp}} patients with cancer. Duplicate cancer annotations were merged within a series only. Median diameters were {{szB}} mm for benign nodules and {{szS}} and {{szG}} mm for NLST-Sybil and NLSTSeg cancers. A LIDC-protocol subset ({{nLp}} patients, {{nLn}} nodules, {{nLm}} malignant) contained only nodules marked by the same readers.
+
+Target fractions were 5%, 10%, 25%, 50%, and 100% of the 2120 LUNA25 patients (106 to 2120 patients). For each of ten subset indices, patients were randomly ordered once, and nested subsets were formed. Run k used subset k, seed k, and source model k mod 3. All arms were tested on held-out NLST at the nodule level and on its LIDC-protocol subset. A sensitivity analysis repeated the transfer arms at 5% and 10% with a random output layer and a sign check on training data. The *FMCIB probe* was a logistic regression on frozen FMCIB features (Pai et al.) fitted on the same subsets, with the regularization fixed in the protocol (C = 3 × 10^−4^). The diameter reference was the annotated diameter.
+
+In the secondary analysis, the estimand was the mean AUC of ten single runs. A two-level bootstrap with 2000 replicates resampled runs and then patients. Patient-level AUC and diameter strata on held-out NLST used 1000 replicates, without adjustment for multiplicity. Reporting followed the Checklist for Artificial Intelligence in Medical Imaging where applicable (CLAIM).
+
+All 200 main runs and 60 sensitivity runs were completed (Tables S2 to S4; Fig. S1). On held-out NLST, full fine-tuning with 106 patients reached {{n:full_0.05}}, against {{n:scratch_0.05}} from scratch ({{dSs:full_0.05}}) and {{n:zeroshot}} for the zero-shot model ({{dZs:full_0.05}}). Full fine-tuning was marginally above the zero-shot model from 212 patients ({{dZs:full_0.1}}), and both fine-tuning arms were above it from 530 patients ({{rZN}}). The annotated diameter, however, reached {{SN}}, above every model by at least {{minGap}}. On the LIDC-protocol subset, diameter reached {{sNl}} and the zero-shot model {{l:zeroshot}}; no fine-tuned model exceeded the zero-shot model ({{rZL}}). Within 10–20-mm nodules, the zero-shot model was better than scratch and fine-tuned models at most sizes, and no model exceeded it. The FMCIB probe reached {{n:fmcib_0.05}} to {{n:fmcib_1.0}} on held-out NLST, below fine-tuning at every size. With a random output layer, {{nbad}} of 20 head and last-block runs with 106 patients had an AUC below 0.75, two of them near-inverted ({{inv}}). Averaging the scores of models trained on three subsets, as in our first analysis, raised this AUC to {{v1:full_0.05}}.
+
+![](figs/Fig4.png)
+
+**Fig. S1** Secondary analysis: mean single-run AUC against the number of LUNA25 training patients on (a) held-out NLST, nodule level, and (b) its LIDC-protocol subset. The x-axis is logarithmic. Bars are two-level bootstrap 95% confidence intervals. The dotted line and gray band show the zero-shot model; the dashed line shows the annotated diameter
+
+## S2 Supplementary tables
+
 **Table S1** Patient-level AUC on DLCS within strata of patient diameter (largest annotated nodule)
 
 {{TABLES1}}
@@ -8,7 +24,7 @@ Values are the mean AUC of three cross-fitting repeats (patient bootstrap 95% co
 
 {{TABLES2}}
 
-Values are the mean AUC of ten single runs with two-level bootstrap 95% confidence intervals (2000 replicates); SD is the standard deviation across runs on held-out NLST. Held-out NLST and its LIDC-protocol subset are at the nodule level; DLCS is at the patient level. These DLCS values are for models trained only on LUNA25. FMCIB probe: logistic regression on frozen features of the FMCIB foundation model (regularization fixed in the protocol). Annotated diameter: nodule diameter from the expert annotation (DLCS: patient maximum). ^a^ Differs from scratch at the same size; ^b^ differs from the zero-shot model (95% CI of the paired difference excludes 0). AUC, area under the receiver operating characteristic curve; FMCIB, foundation model for cancer imaging biomarkers; NLST, National Lung Screening Trial
+Values are the mean AUC of ten single runs with two-level bootstrap 95% confidence intervals (2000 replicates); SD is the standard deviation across runs on held-out NLST. Held-out NLST and its LIDC-protocol subset are at the nodule level; DLCS is at the patient level. These DLCS values are for models trained only on LUNA25; they use the two-level bootstrap of the secondary analysis, so their CIs differ slightly from Table 2 of the main text. FMCIB probe: logistic regression on frozen features of the FMCIB foundation model (regularization fixed in the protocol). Annotated diameter: nodule diameter from the expert annotation (DLCS: patient maximum). ^a^ Differs from scratch at the same size; ^b^ differs from the zero-shot model (95% CI of the paired difference excludes 0). AUC, area under the receiver operating characteristic curve; FMCIB, foundation model for cancer imaging biomarkers; NLST, National Lung Screening Trial
 
 **Table S3** Secondary analysis: transfer arms with the output-layer initialization of Amendment A1 and with a random output layer (held-out NLST)
 
@@ -21,3 +37,9 @@ A1, binary layer initialized at the source decision; random, randomly initialize
 {{TABLE4}}
 
 Values are mean single-run AUC with two-level bootstrap 95% confidence intervals (1000 replicates). Patient level: patient score is the maximum nodule score; {{nNcp}} of {{nNp}} patients had cancer; annotated diameter reached {{sNp}}. Strata: {{nS1}} nodules ({{mS1}} malignant) below 10 mm and {{nS2}} ({{mS2}} malignant) at 10 to 20 mm; of {{nS3}} nodules of 20 mm or more, {{mS3}} were malignant. ^b^ Differs from the zero-shot model (95% CI of the paired difference excludes 0). AUC, area under the receiver operating characteristic curve
+
+**Table S5** Post hoc: patient-level AUC on DLCS within Lung-RADS categories
+
+{{TABLES5}}
+
+Column headers give the category (patients; cancers). Point estimates; mean over cross-fitting repeats (zero-shot: mean over three source models). 100 and all: number of DLCS training patients. Categories 4B and 4X are pooled. Lung-RADS category 1 (8 patients, no cancer) is not shown. AUC, area under the receiver operating characteristic curve; DLCS, Duke Lung Cancer Screening; FMCIB, foundation model for cancer imaging biomarkers

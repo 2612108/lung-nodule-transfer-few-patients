@@ -55,6 +55,7 @@ fig, axs = plt.subplots(1, 2, figsize=(7.2, 3.0))
 for ax, (t, sk, lab, yl) in zip(axs, (("nlst", "size_nodule", "a  Held-out NLST", (0.70, 1.0)), ("lidc", "size_lidc", "b  LIDC-protocol subset", (0.78, 1.0)))):
     z = d["zeroshot"][t]; ax.axhspan(z[1], z[2], color="#e6e6e6", zorder=0); ax.axhline(z[0], color="#444", lw=0.9, ls=(0, (1, 1.5)), label="Zero-shot LIDC (95% CI)")
     ax.axhline(p3[sk][0], color="k", lw=0.9, ls=(0, (6, 3)), label="Annotated diameter")
+    if t == "lidc": ax.annotate(f"diameter {p3[sk][0]:.3f}\nzero-shot {z[0]:.3f}", (95, p3[sk][0]), xytext=(95, 0.80), fontsize=6.3, arrowprops=dict(arrowstyle="-", lw=0.5, color="#555"))
     off = np.linspace(-0.05, 0.05, len(ARMS))
     for i, (k, name, c, mk, ls) in enumerate(ARMS):
         v = np.array([d[f"{k}_{f}"][t] for f in FR]); x = np.array(NP) * 10 ** off[i]
@@ -75,9 +76,9 @@ def arr(x1, y1, x2, y2): ax.annotate("", (x2, y2), (x1, y1), arrowprops=dict(arr
 box(0.5, 33, 27, 15, "Source: LIDC-IDRI\n733 patients, 2259 nodules\nRadiologist ratings (3 classes)\nPretrained 3D CNN\n(0.21 M parameters, 3 models)", fc="#f2f2f2")
 box(0.5, 2, 27, 25, "Secondary: LUNA25 (NLST)\n2120 patients, 555 malignant\nNested subsets 106 to 2120\n(10 per size)\n\nTest: held-out NLST\n648 patients, 2617 nodules\nLIDC-protocol subset", fc="#f2f2f2")
 box(35, 33, 29, 15, "Arms\nScratch (random initialization)\nLast-block fine-tuning\nFull fine-tuning\n(head retraining: secondary only)")
-box(35, 2, 29, 25, "References\nZero-shot LIDC model\n(no target training)\nModels trained on 2120 LUNA25\nAnnotated nodule diameter\nDiameter + model combinations\n\nFixed epochs, last epoch used")
-box(71.5, 33, 28, 15, "Primary: DLCS\n1613 patients, 144 with cancer\nNested subsets 100 to ~1290\n5-fold cross-fitting x 3 repeats\nPatient-level AUC", fc="#e8e8e8")
-box(71.5, 2, 28, 25, "Comparisons (same patients)\nvs scratch\nvs zero-shot model\nvs diameter\n\nWithin diameter strata:\n<8, 8 to <15, >=15 mm")
+box(35, 2, 29, 25, "References\nZero-shot LIDC model\n(no target training)\nModels trained on 2120 LUNA25\nAnnotated diameter\nLung-RADS (post hoc)\nFMCIB probe (post hoc)\n\nFixed epochs, last epoch used")
+box(71.5, 33, 28, 15, "Primary: DLCS\n1613 patients, 144 with cancer\nNested subsets 100 to about 1290\n5-fold cross-fitting \u00d7 3 repeats\nPatient-level AUC", fc="#e8e8e8")
+box(71.5, 2, 28, 25, "Comparisons (same patients)\nvs scratch\nvs zero-shot model\nvs diameter\n\nWithin diameter strata:\n<8, 8 to <15, \u226515 mm")
 arr(28, 40.5, 34.6, 40.5); arr(28, 14.5, 34.6, 36); arr(64.4, 40.5, 71.1, 40.5); arr(64.4, 14.5, 71.1, 14.5); arr(85.5, 32.6, 85.5, 27.4)
 save(fig, 1)
 print("ok")
