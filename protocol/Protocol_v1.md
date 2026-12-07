@@ -136,3 +136,24 @@ post hoc, not part of the Holm family, and will be labelled as such.
 4. Statistics as for A4 (cross-fitted patient AUC, mean of 3 repeats, 10,000 paired patient bootstrap resamples).
    Additionally (CPU, all primary arms): a two-level bootstrap that resamples the three repeats and then patients, as a
    sensitivity analysis for training-run variation.
+
+## Amendment A6 (07/12/2026, written before any A6 run; post hoc with respect to all DLCS results)
+
+Reason: blind mock review r10 (and r8/r9) asked for an established, publicly released malignancy model as source. Post hoc,
+not part of the Holm family.
+
+1. Model: official LUNA25 challenge 3D baseline (DIAGNijmegen/luna25-baseline-public, commit eff2776, Apache-2.0; I3D,
+   12.3 M parameters, released weights results/LUNA25-baseline-3D-20250225/best_metric_model.pth, trained on LUNA25).
+2. Input: the official input is a 50-mm cube at 64 px (0.78 mm), clipped to -1000..400 HU and scaled to [0, 1], repeated to 3
+   channels. For DLCS we derive it from our existing 64-mm, 1-mm, same-window patches (*_cnn.npy): central 50-mm cube, trilinear
+   resampling to 64^3. Preprocessing check before any DLCS run: on 600 random LUNA25 nodules, correlation and AUC of the released
+   model with the official extraction (nodule blocks, extract_patch) versus our derived input (luna25_X.npy). Proceed if Pearson
+   r >= 0.9; otherwise report and use the official extraction path on DLCS CT.
+3. Arms on DLCS: "pubzs" = released model unchanged (deterministic, scored once); "pubft" = full fine-tuning from the released
+   weights with the official optimizer settings (Adam, lr 1e-4, weight decay 5e-4, BCE-with-logits, batch 32), mixed precision,
+   flips and 90-degree rotations, E = round(10 sqrt(2120/n)) epochs, last epoch, no checkpoint selection. Same folds/subsets as
+   the primary arms, sizes 100/200/400/800/all, 3 repeats x 5 folds = 75 runs, seed 5r+f. Score = sigmoid output; patient
+   score = maximum.
+4. Analysis as for A4/A5: cross-fitted patient AUC (mean of 3 repeats), 10,000 paired patient bootstrap resamples; pubft vs
+   pubzs, vs the primary arms, zero-shot LIDC, diameter, Lung-RADS; out-of-fold combination with log diameter (Eq. 5);
+   two-level bootstrap as sensitivity.
