@@ -127,9 +127,15 @@ Repeats 3 to 9 used new folds and subsets, made with the same rules as repeats 0
 
 **Table S16** Post hoc (Amendment A8): sensitivity at 90% specificity and calibration
 
+**a** In-sample operating point and calibration
+
 {{TABLES16}}
 
-Patient level, mean over the three primary repeats, with 95% CIs from 2000 patient bootstrap resamples. The threshold for 90% specificity was set on the same patients, so sensitivities are optimistic. Calibration-in-the-large is the intercept of a logistic model with the model logit as offset; the slope is that of a logistic model on the model logit. Negative intercepts mean that models overestimated risk, which follows from the class-weighted training loss. No model was recalibrated
+**b** Recalibrated zero-shot model and cross-fitted thresholds (post hoc, no written amendment)
+
+{{TABLES16B}}
+
+(a) Patient level, mean over the three primary repeats, with 95% CIs from 2000 patient bootstrap resamples. The threshold for 90% specificity was set on the same patients, so sensitivities are optimistic. Calibration-in-the-large is the intercept of a logistic model with the model logit as offset; the slope is that of a logistic model on the model logit. Negative intercepts mean that models overestimated risk, which follows from the class-weighted training loss. In (b), for each fold, a logistic model on the zero-shot logit was fitted on the training subset and applied to the held-out fold, and the 90%-specificity threshold was set on the training subset's patients without cancer; recalibration does not change the AUC
 
 ## S3 Protocol amendments and settings of the post hoc arms
 

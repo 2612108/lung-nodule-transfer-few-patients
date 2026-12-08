@@ -291,6 +291,20 @@ sa = [C8[f"{a}|all"]["slope"][0] for a in ARMS]; V["calAll"] = f"{min(sa):.2f} t
 ct = [C8[k]["citl"][0] for k in C8 if "citl" in C8[k]]; V["citl"] = f"{max(ct):.1f} to {min(ct):.1f}".replace("-", "−")
 se1 = [C8[f"{a}|100"]["sens90"][0] for a in ARMS]; V["se100"] = f"{min(se1):.2f} to {max(se1):.2f}"
 V["seAll"] = f"{max(C8[f'{a}|all']['sens90'][0] for a in ARMS):.2f}"; V["seZ"] = f"{C8['zeroshot']['sens90'][0]:.2f}"; V["seS"] = f"{C8['size']['sens90'][0]:.2f}"; V["seL"] = f"{C8['lungrads']['sens90'][0]:.2f}"
+RC = json.load(open(f"{H}/results/summary_recal.json")); r1 = RC["100"]
+V["r10a"] = sg(RS["last|100"]["vs_scratch"][0])
+V["rcI"] = f"{r1['recal_citl'][0]:.2f} ({r1['recal_citl'][1]:.2f} to {r1['recal_citl'][2]:.2f})".replace("-", "−"); V["rcS"] = f"{r1['recal_slope'][0]:.2f} ({r1['recal_slope'][1]:.2f} to {r1['recal_slope'][2]:.2f})"
+u = RC["unrecalibrated_zeroshot"]; V["rcU"] = f"{u['citl'][0]:.2f} and {u['slope'][0]:.2f}".replace("-", "−")
+sp_ = [RC[s_][f"{k}_spec"][0] for s_ in SZ for k in ("zeroshot", "size", "lungrads")]; V["spR"] = f"{min(sp_):.2f} to {max(sp_):.2f}"
+def _sr(k): v = [RC[s_][f"{k}_sens"][0] for s_ in SZ]; return f"{min(v):.2f} to {max(v):.2f}"
+V["seRZ"], V["seRS"], V["seRL"] = _sr("zeroshot"), _sr("size"), _sr("lungrads")
+assert all(RC[s_]["lungrads_sens"][1] > RC[s_]["zeroshot_sens"][0] for s_ in SZ)
+def table_recal():
+    def c3(v): return f"{v[0]:.2f} ({v[1]:.2f} to {v[2]:.2f})".replace("-", "−")
+    rows = ["| Patients | Recalibrated zero-shot: intercept | Recalibrated zero-shot: slope | Zero-shot: sensitivity / specificity | Diameter: sensitivity / specificity | Lung-RADS: sensitivity / specificity |", "|---|---|---|---|---|---|"]
+    for s_ in SZ:
+        e = RC[s_]; rows.append(f"| {s_} | {c3(e['recal_citl'])} | {c3(e['recal_slope'])} | {c3(e['zeroshot_sens'])} / {e['zeroshot_spec'][0]:.2f} | {c3(e['size_sens'])} / {e['size_spec'][0]:.2f} | {c3(e['lungrads_sens'])} / {e['lungrads_spec'][0]:.2f} |")
+    return "\n".join(rows)
 NM = {"scratch": "Scratch", "last": "Last-block", "full": "Full", "scratchN": "Scratch", "lastN": "Last-block", "fullN": "Full"}
 def table_a8n():
     def dd(v): return f"{sg(v[0])} ({f3(v[1])} to {f3(v[2])})"
@@ -493,7 +507,7 @@ s = re.sub(r"\{\{([^}]+)\}\}", tok, s)
 assert "{{" not in s
 s = s.replace("<!--REFERENCES-->", "<!--REFERENCES-->\n" + "\n".join(f"{i + 1}. {R[k]}" for i, k in enumerate(order)) + "\n<!--ENDREFS-->")
 open(f"{M}/manuscript_filled.md", "w").write(s)
-e = open(f"{M}/esm_src.md").read().replace("{{TABLES1}}", table_strata()).replace("{{TABLES2}}", table_nlst()).replace("{{TABLE3}}", table3()).replace("{{TABLE4}}", table4()).replace("{{TABLES5}}", table_lr()).replace("{{TABLES6}}", table_holm()).replace("{{TABLES7}}", table_head()).replace("{{TABLES8}}", table_fmft()).replace("{{TABLES9}}", table_a5()).replace("{{TABLES9C}}", table_a7()).replace("{{TABLES10}}", table_tl()).replace("{{TABLES11}}", table_s11()).replace("{{TABLES12}}", table_a6()).replace("{{TABLES14}}", table_a8n()).replace("{{TABLES15}}", table_a8r()).replace("{{TABLES16}}", table_calib()).replace("{{ESMREFS}}", "\n\n".join(sorted(R[k] for k in ("luna25img", "luna25ann", "luna25ch", "idc", "nlstds", "sybil", "sybilds", "nlstseg", "lidcnlst", "fmcib", "claim", "i3d"))))
+e = open(f"{M}/esm_src.md").read().replace("{{TABLES1}}", table_strata()).replace("{{TABLES2}}", table_nlst()).replace("{{TABLE3}}", table3()).replace("{{TABLE4}}", table4()).replace("{{TABLES5}}", table_lr()).replace("{{TABLES6}}", table_holm()).replace("{{TABLES7}}", table_head()).replace("{{TABLES8}}", table_fmft()).replace("{{TABLES9}}", table_a5()).replace("{{TABLES9C}}", table_a7()).replace("{{TABLES10}}", table_tl()).replace("{{TABLES11}}", table_s11()).replace("{{TABLES12}}", table_a6()).replace("{{TABLES14}}", table_a8n()).replace("{{TABLES15}}", table_a8r()).replace("{{TABLES16}}", table_calib()).replace("{{TABLES16B}}", table_recal()).replace("{{ESMREFS}}", "\n\n".join(sorted(R[k] for k in ("luna25img", "luna25ann", "luna25ch", "idc", "nlstds", "sybil", "sybilds", "nlstseg", "lidcnlst", "fmcib", "claim", "i3d"))))
 e = re.sub(r"\{\{([^}]+)\}\}", tok, e); assert "{{" not in e
 hdr = ("# Online Resource 1\n\n**Fine-tuning a compact pretrained lung nodule model at a new screening site: comparison with the unchanged model and nodule size**\n\n"
        "Biomedical Engineering Letters. Quang-Tuyen Lai, Thanh-Nghia Nguyen. Corresponding author: nghiant@hcmute.edu.vn\n\n")
