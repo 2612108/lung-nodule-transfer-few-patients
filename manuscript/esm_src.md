@@ -111,6 +111,26 @@ Patient-level AUC, mean of three cross-fitting repeats on the same folds and sub
 
 Ranges are over ten random subsets per size. NLST, National Lung Screening Trial
 
+**Table S14** Post hoc (Amendment A8): epoch constant *c* chosen inside each training subset
+
+{{TABLES14}}
+
+Patient-level AUC, mean of three cross-fitting repeats on the same folds and subsets as the primary arms. For each run, *c* in {15, 30, 60} was chosen by three-fold cross-validation by patient inside the training subset (ties to the larger *c*), and the model was retrained on the whole subset with round(*c*√(2120/*n*)) epochs. Column 4 counts the 15 runs per cell that chose each *c*. Differences with 95% CIs from 10,000 paired patient bootstrap resamples. AUC, area under the receiver operating characteristic curve
+
+
+**Table S15** Post hoc (Amendment A8): primary arms over ten cross-fitting repeats
+
+{{TABLES15}}
+
+Repeats 3 to 9 used new folds and subsets, made with the same rules as repeats 0 to 2. AUC, mean over ten repeats; differences with 95% CIs from 10,000 paired patient bootstrap resamples. A two-level bootstrap that resampled repeats and then patients gave the same significant differences. Means of repeats 0 to 2 (Table 2) differed from ten-repeat means by at most {{f3d}}. Last column, repeats whose AUC was below that of diameter
+
+
+**Table S16** Post hoc (Amendment A8): sensitivity at 90% specificity and calibration
+
+{{TABLES16}}
+
+Patient level, mean over the three primary repeats, with 95% CIs from 2000 patient bootstrap resamples. The threshold for 90% specificity was set on the same patients, so sensitivities are optimistic. Calibration-in-the-large is the intercept of a logistic model with the model logit as offset; the slope is that of a logistic model on the model logit. Negative intercepts mean that models overestimated risk, which follows from the class-weighted training loss. No model was recalibrated
+
 ## S3 Protocol amendments and settings of the post hoc arms
 
 The protocol (commit 98aa337) fixed the data, training settings, arms, and analyses before any training run. Amendment A1 (commit 8da03e2) set the initialization of the new output layer after smoke tests. Amendment A2 (commit f384751) followed the first results. It made the AUC of a single training run the estimand and added the unchanged (zero-shot) model as a comparator. Amendment A3 (commit f66d88f) made the DLCS learning curve the primary analysis (main text).
@@ -120,6 +140,8 @@ Amendment A4 (commit e89680a) was written after all other DLCS results. It added
 Amendment A5 (commit d41f318) added full fine-tuning from the three LUNA25-trained models (Table S9a). It also added last-block and full fine-tuning from the LIDC model with a quarter of the epochs, 15√(2120/*n*), for 100 to 400 patients (Table S9b). Finally, it added a two-level bootstrap that resampled repeats and then patients (Table S10). Amendment A7 (commit ba132dc) gave scratch the same quarter-length schedule at 100 to 400 patients, so that the schedule comparison was symmetric (Table S9c).
 
 Amendment A6 (commit 5f0dfe9) added the released baseline of the LUNA25 challenge (Peeters et al., 2026), an I3D network (Carreira and Zisserman, 2017) with 12 million parameters trained on LUNA25 outcomes. Its official input is a 64-mm cube at 1-mm spacing. We took the central 50 mm of our 64-mm patch and resampled it to 64^3^ voxels. On 600 LUNA25 nodules, scores from this input and from the official input correlated at r = {{pbR}}. The model was used unchanged and fully fine-tuned with Adam (learning rate 10^−4^, weight decay 5 × 10^−4^), binary cross-entropy, batch size 32, mixed precision, random flips and 90° rotations, and 10√(2120/*n*) epochs (Table S12).
+
+Amendment A8 (commit a7f082c) was written after review and before its runs. It (1) chose the epoch constant *c* in {15, 30, 60} by three-fold cross-validation inside each training subset, reusing identical existing runs (Table S14); (2) added seven more cross-fitting repeats of the three primary arms (Table S15); and (3) added calibration and sensitivity at 90% specificity (Table S16).
 
 ## References
 

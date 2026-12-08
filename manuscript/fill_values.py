@@ -85,7 +85,7 @@ CD = {sz: _comp(sz) for sz in SZ}
 for sz in SZ: assert EPD[sz] == int(round(60 * _np.sqrt(2120 / _np.mean(CD[sz][0])))), sz
 V["TABLE1D"] = "\n".join(f"| DLCS {sz} | {_r(CD[sz][0])} | {_r(CD[sz][1])} | {_r(CD[sz][2])} | {_r(CD[sz][3])} | {EPD[sz]} |" for sz in SZ)
 V["cD100"] = _r(CD["100"][1]).replace("–", " to "); assert V["cD100"] == "3 to 15"
-_L = [r for r in [json.loads(l) for l in open(f"{H}/logs/dlcs_runs.jsonl")][1:] if r["arm"] in ("scratch", "last", "full", "head")]  # first line = smoke run; head arm counted separately
+_L = [r for r in [json.loads(l) for l in open(f"{H}/logs/dlcs_runs.jsonl")][1:] if r["arm"] in ("scratch", "last", "full", "head") and r["repeat"] < 3]  # first line = smoke run; head arm counted separately
 assert len(_L) == 300; V["tD"] = f"{min(l['time_s'] for l in _L)} to {max(l['time_s'] for l in _L)}"
 def sig(v): return v[1] >= 0.0005 or v[2] <= -0.0005  # must visibly exclude 0 at 3 decimals
 def up(v): return v[1] >= 0.0005
@@ -266,6 +266,57 @@ def table_a7():
     for s_ in SZ[:3]:
         e = A7[s_]; rows.append(f"| {s_} | {f3(e['auc'][0])} ({ci(e['auc'])}) | {dd(e['vs_scratch'])} | {dd(e['lastS_vs_scratchS'])} | {dd(e['fullS_vs_scratchS'])} | {dd(e['vs_zeroshot'])} | {dd(e['vs_size'])} |")
     return "\n".join(rows)
+# ---- Amendment A8 (post hoc): nested tuning of c (A8.1), ten repeats (A8.2), calibration (A8.3)
+N8 = json.load(open(f"{H}/results/summary_a8n.json")); R8 = json.load(open(f"{H}/results/summary_a8r.json")); C8 = json.load(open(f"{H}/results/summary_calib.json"))
+AN = ("scratchN", "lastN", "fullN"); ARMS = ["scratch", "last", "full"]
+assert not any(up(N8[f"{a}_{s_}"][f"vs_{k}"]) for a in AN for s_ in SZ for k in ("zeroshot", "size"))
+assert all(up(N8[f"{a}_{s_}"]["vs_scratchN"]) for a in ("lastN", "fullN") for s_ in SZ[:2])
+assert not any(up(N8[f"scratchN_{s_}"]["vs_standard"]) for s_ in SZ)
+V["n8D"] = rng([N8[f"{a}_{s_}"]["vs_standard"] for a in AN for s_ in SZ]); V["n8G"] = rng([N8[f"{a}_{s_}"]["vs_scratchN"] for a in ("lastN", "fullN") for s_ in SZ[:2]])
+cc = collections.Counter(); [cc.update({(s_, int(c)): n}) for a in AN for s_ in SZ for c, n in N8[f"{a}_{s_}"]["chosen_c"].items()]
+c15 = sum(cc[(s_, 15)] for s_ in SZ[:3]); c60 = sum(cc[(s_, 60)] for s_ in SZ[3:]); V["c15"] = f"{c15} of 135"; V["c60"] = f"{c60} of 90"
+RS = R8["single"]; TL8 = R8["twolevel"]
+assert not any(up(RS[f"{a}|{s_}"][f"vs_{k}"]) for a in ARMS for s_ in SZ for k in ("zeroshot", "size"))
+assert all(up(RS[f"{a}|{s_}"]["vs_scratch"]) for a in FT for s_ in SZ[:2]) and all(dn(RS[f"{a}|100"]["vs_zeroshot"]) for a in FT)
+for a in ARMS:  # two-level and single-level agree on significance
+    for s_ in SZ:
+        for k in ("vs_zeroshot", "vs_size") + (("vs_scratch",) if a != "scratch" else ()):
+            assert sig(RS[f"{a}|{s_}"][k]) == sig(TL8[f"{a}|{s_}|{k}"]), (a, s_, k)
+V["r10G"] = rng([RS[f"{a}|{s_}"]["vs_scratch"] for a in FT for s_ in SZ[:2]]); V["r10Z"] = rng([RS[f"{a}|100"]["vs_zeroshot"] for a in FT])
+sds = [RS[f"{a}|{s_}"]["repeat_sd"] for a in ARMS for s_ in SZ]; V["r10sd"] = f"{min(sds):.3f} to {max(sds):.3f}"; V["r10sdmax"] = f"{max(sds):.3f}"
+V["f3d"] = f"{max(abs(RS[f'{a}|{s_}']['first3_mean'] - RS[f'{a}|{s_}']['auc'][0]) for a in ARMS for s_ in SZ):.3f}"
+nb = sum(RS[f"{a}|{s_}"]["n_below_size"] for a in ARMS for s_ in SZ); V["r10bel"] = f"{nb} of {10 * len(ARMS) * len(SZ)}"
+sl = [C8[f"{a}|100"]["slope"][0] for a in ARMS]; V["cal100"] = f"{min(sl):.2f} to {max(sl):.2f}"
+sa = [C8[f"{a}|all"]["slope"][0] for a in ARMS]; V["calAll"] = f"{min(sa):.2f} to {max(sa):.2f}"
+ct = [C8[k]["citl"][0] for k in C8 if "citl" in C8[k]]; V["citl"] = f"{max(ct):.1f} to {min(ct):.1f}".replace("-", "−")
+se1 = [C8[f"{a}|100"]["sens90"][0] for a in ARMS]; V["se100"] = f"{min(se1):.2f} to {max(se1):.2f}"
+V["seAll"] = f"{max(C8[f'{a}|all']['sens90'][0] for a in ARMS):.2f}"; V["seZ"] = f"{C8['zeroshot']['sens90'][0]:.2f}"; V["seS"] = f"{C8['size']['sens90'][0]:.2f}"; V["seL"] = f"{C8['lungrads']['sens90'][0]:.2f}"
+NM = {"scratch": "Scratch", "last": "Last-block", "full": "Full", "scratchN": "Scratch", "lastN": "Last-block", "fullN": "Full"}
+def table_a8n():
+    def dd(v): return f"{sg(v[0])} ({f3(v[1])} to {f3(v[2])})"
+    rows = ["| Patients | Arm | AUC | c = 15/30/60 | vs fixed c = 60 | vs tuned scratch | vs zero-shot | vs diameter |", "|---|---|---|---|---|---|---|---|"]
+    for s_ in SZ:
+        for a in AN:
+            e = N8[f"{a}_{s_}"]; c = e["chosen_c"]
+            rows.append(f"| {s_} | {NM[a]} | {f3(e['auc'][0])} | {c['15']}/{c['30']}/{c['60']} | {dd(e['vs_standard'])} | {dd(e['vs_scratchN']) if 'vs_scratchN' in e else '–'} | {dd(e['vs_zeroshot'])} | {dd(e['vs_size'])} |")
+    return "\n".join(rows)
+def table_a8r():
+    def dd(v): return f"{sg(v[0])} ({f3(v[1])} to {f3(v[2])})"
+    rows = ["| Patients | Arm | AUC (95% CI) | SD over repeats | vs scratch | vs zero-shot | vs diameter | Repeats below diameter |", "|---|---|---|---|---|---|---|---|"]
+    for s_ in SZ:
+        for a in ARMS:
+            e = RS[f"{a}|{s_}"]
+            rows.append(f"| {s_} | {NM[a]} | {f3(e['auc'][0])} ({ci(e['auc'])}) | {e['repeat_sd']:.3f} | {dd(e['vs_scratch']) if 'vs_scratch' in e else '–'} | {dd(e['vs_zeroshot'])} | {dd(e['vs_size'])} | {e['n_below_size']}/10 |")
+    return "\n".join(rows)
+def table_calib():
+    def c3(v, d=2): return f"{v[0]:.{d}f} ({v[1]:.{d}f} to {v[2]:.{d}f})".replace("-", "−")
+    rows = ["| Model | Patients | Sensitivity at 90% specificity | Calibration-in-the-large | Calibration slope |", "|---|---|---|---|---|"]
+    for a in ARMS + ["scratchN", "lastN", "fullN"]:
+        for s_ in SZ:
+            e = C8[f"{a}|{s_}"]; rows.append(f"| {NM[a]}{' (tuned c)' if a.endswith('N') else ''} | {s_} | {c3(e['sens90'])} | {c3(e['citl'])} | {c3(e['slope'])} |")
+    z = C8["zeroshot"]; rows.append(f"| Zero-shot | 0 | {c3(z['sens90'])} | {c3(z['citl'])} | {c3(z['slope'])} |")
+    rows.append(f"| Diameter | – | {c3(C8['size']['sens90'])} | – | – |"); rows.append(f"| Lung-RADS | – | {c3(C8['lungrads']['sens90'])} | – | – |")
+    return "\n".join(rows)
 SC = json.load(open(f"{H}/results/summary_sizecorr.json"))
 assert SC["scratch|100"] < SC["scratch|all"] and max(SC[f"{a}|all"] for a in ("scratch", "last", "full")) > 0.6
 V["rhoS"] = f"{SC['scratch|100']:.2f} with 100 patients to {SC['scratch|all']:.2f} with all"; V["rhoF"] = f"{max(SC[f'{a}|{s_}'] for a in ('last', 'full') for s_ in SZ):.2f}"; V["rhoZ"] = f"{SC['zeroshot']:.2f}"
@@ -442,7 +493,7 @@ s = re.sub(r"\{\{([^}]+)\}\}", tok, s)
 assert "{{" not in s
 s = s.replace("<!--REFERENCES-->", "<!--REFERENCES-->\n" + "\n".join(f"{i + 1}. {R[k]}" for i, k in enumerate(order)) + "\n<!--ENDREFS-->")
 open(f"{M}/manuscript_filled.md", "w").write(s)
-e = open(f"{M}/esm_src.md").read().replace("{{TABLES1}}", table_strata()).replace("{{TABLES2}}", table_nlst()).replace("{{TABLE3}}", table3()).replace("{{TABLE4}}", table4()).replace("{{TABLES5}}", table_lr()).replace("{{TABLES6}}", table_holm()).replace("{{TABLES7}}", table_head()).replace("{{TABLES8}}", table_fmft()).replace("{{TABLES9}}", table_a5()).replace("{{TABLES9C}}", table_a7()).replace("{{TABLES10}}", table_tl()).replace("{{TABLES11}}", table_s11()).replace("{{TABLES12}}", table_a6()).replace("{{ESMREFS}}", "\n\n".join(sorted(R[k] for k in ("luna25img", "luna25ann", "luna25ch", "idc", "nlstds", "sybil", "sybilds", "nlstseg", "lidcnlst", "fmcib", "claim", "i3d"))))
+e = open(f"{M}/esm_src.md").read().replace("{{TABLES1}}", table_strata()).replace("{{TABLES2}}", table_nlst()).replace("{{TABLE3}}", table3()).replace("{{TABLE4}}", table4()).replace("{{TABLES5}}", table_lr()).replace("{{TABLES6}}", table_holm()).replace("{{TABLES7}}", table_head()).replace("{{TABLES8}}", table_fmft()).replace("{{TABLES9}}", table_a5()).replace("{{TABLES9C}}", table_a7()).replace("{{TABLES10}}", table_tl()).replace("{{TABLES11}}", table_s11()).replace("{{TABLES12}}", table_a6()).replace("{{TABLES14}}", table_a8n()).replace("{{TABLES15}}", table_a8r()).replace("{{TABLES16}}", table_calib()).replace("{{ESMREFS}}", "\n\n".join(sorted(R[k] for k in ("luna25img", "luna25ann", "luna25ch", "idc", "nlstds", "sybil", "sybilds", "nlstseg", "lidcnlst", "fmcib", "claim", "i3d"))))
 e = re.sub(r"\{\{([^}]+)\}\}", tok, e); assert "{{" not in e
 hdr = ("# Online Resource 1\n\n**Fine-tuning a compact pretrained lung nodule model at a new screening site: comparison with the unchanged model and nodule size**\n\n"
        "Biomedical Engineering Letters. Quang-Tuyen Lai, Thanh-Nghia Nguyen. Corresponding author: nghiant@hcmute.edu.vn\n\n")
